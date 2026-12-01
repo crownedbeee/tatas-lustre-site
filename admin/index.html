@@ -161,6 +161,7 @@
 
       <div data-panel="overview">
         <div class="tiles" id="tiles"></div>
+        <div class="card"><div class="card-head"><h2>Plans</h2><button class="info" data-tip="Who is on Free and who has Premium. Trial: in the 7 free days. Ending: cancelled, Premium until the paid time runs out." aria-label="What this means">i</button></div><div id="plans"></div></div>
         <div class="card"><div class="card-head"><h2>New accounts, last 14 days</h2><button class="info" data-tip="How many people made an account each day. Today is the honey bar." aria-label="What this means">i</button></div><div class="bars" id="bars"></div></div>
         <div class="two">
           <div class="card"><div class="card-head"><h2>Who they are</h2><button class="info" data-tip="What people picked on the first quiz question." aria-label="What this means">i</button></div><table id="who"></table></div>
@@ -330,6 +331,15 @@
     const FEATURES = { tick: 'Ticking a routine step', 'share:affirmation': 'Sharing the affirmation', 'ai:chat': 'Coach questions', 'ai:recap': 'Weekly recap', 'ai:label': 'Product label check', 'ai:photo': 'Hair photo check', 'ai:scan': 'Scan a product', 'ai:shelf': 'Add a few products', 'ai:routine': 'Change routine by asking', 'ai:aftercare': 'Stylist aftercare', 'ai:caption': 'Stylist caption' };
     const QUIZ = [['/welcome', 'Welcome'], ['/quiz/who', 'Who'], ['/quiz/type', 'Hair type'], ['/quiz/porosity', 'Porosity'], ['/quiz/dreams', 'Dreams'], ['/quiz/concerns', 'Concerns'], ['/quiz/wash', 'Wash day'], ['/quiz/building', 'Building'], ['/quiz/ready', 'Routine ready'], ['/home', 'Home']];
 
+    function drawPlans(p, accounts) {
+      p = p || { free: accounts, premium: 0, monthly: 0, yearly: 0, trial: 0, ending: 0 };
+      const total = Math.max(1, accounts);
+      $('plans').replaceChildren(...[['Free', p.free], ['Trial', p.trial], ['Monthly', p.monthly], ['Yearly', p.yearly], ['Ending', p.ending]].map(([name, n]) => {
+        const m = el('div', null, 'meter'); const tr = el('div', null, 'track'); const f = el('div', null, 'fill'); f.style.width = (n / total) * 100 + '%'; tr.append(f);
+        m.append(el('span', name), tr, el('span', n + ' · ' + pct(n, total), 'num')); return m;
+      }));
+    }
+
     function drawUse(u) {
       if (!u) { $('use-tiles').replaceChildren(el('p', 'No app use numbers yet.', 'muted')); return; }
       const back = u.came_back || { new: 0, back: 0 };
@@ -384,6 +394,7 @@
       rows('hair', ['Hair type', 'People'], sorted(d.hair), [1]);
       rows('feedback', ['When', 'Topic', 'Message', 'Reply to'], d.feedback.map((f) => [when(f.created_at), el('span', f.topic, 'tag'), f.message, f.reply_to]));
       rows('waitlist', ['When', 'Email', 'For'], d.waitlist.map((w) => [when(w.created_at), w.email, w.who]));
+      drawPlans(data.plans, d.accounts);
       drawUse(data.usage);
       show('step-dash'); resetIdle();
     }
