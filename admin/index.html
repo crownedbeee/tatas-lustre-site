@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Tatas Lustre Admin</title>
+  <link rel="icon" href="logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- The admin side (DeBee, 1 Dec 2026). This page holds no secrets: the publishable key is public by design.
+       The server function "admin" decides everything (real account + two-step code + on the admin list).
+       Everything people typed (feedback, emails, searches) is shown with textContent only, never as HTML. -->
+  <style>
+    :root { --cocoa: #3A2318; --honey: #F2B53A; --caramel: #A86F45; --tint: #F3E2CE; --cream: #FBF6EE; --white: #FFFFFF; --ink: #2A1A12; --muted: #8B7565; --line: #EFE5D6; --outline: #C9976B; --soft: rgba(251, 246, 238, 0.7); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 15px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+    h1 { font-size: 22px; margin: 0; font-weight: 700; }
+    h2 { font-size: 17px; margin: 0; font-weight: 700; }
+    .muted { color: var(--muted); }
+    .explain { color: var(--muted); font-size: 13px; margin: 2px 0 14px; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 13px; padding: 18px; margin-bottom: 21px; }
+    /* login steps */
+    .narrow { max-width: 420px; margin: 8vh auto 0; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .brand .mark { width: 44px; height: 44px; border-radius: 10px; background: var(--cocoa); display: grid; place-items: center; }
+    .brand .mark img { width: 28px; }
+    label { display: block; font-weight: 600; margin: 13px 0 6px; }
+    input { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 8px; padding: 0 14px; font: inherit; background: var(--white); color: var(--ink); }
+    input:focus { outline: 2px solid var(--outline); outline-offset: 1px; }
+    button { height: 48px; border: 0; border-radius: 8px; padding: 0 20px; font: 600 17px 'Plus Jakarta Sans', sans-serif; background: var(--honey); color: var(--cocoa); cursor: pointer; }
+    button.full { width: 100%; margin-top: 18px; }
+    button:disabled { background: var(--tint); color: var(--muted); cursor: default; }
+    .error { color: var(--cocoa); background: var(--tint); border-radius: 8px; padding: 10px 12px; margin-top: 13px; display: none; }
+    #qr img { width: 200px; height: 200px; display: block; margin: 13px auto; }
+    code { background: var(--tint); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+    /* top bar */
+    .top { background: var(--cocoa); color: var(--cream); margin: 0 -16px 21px; padding: 18px 16px 0; }
+    .top-inner { max-width: 1080px; margin: 0 auto; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .top .brand .mark { background: rgba(255, 255, 255, 0.08); }
+    .top small { color: var(--soft); }
+    .top-actions { display: flex; gap: 8px; }
+    .ghost { height: 40px; font-size: 15px; background: transparent; color: var(--cream); border: 1px solid rgba(251, 246, 238, 0.3); }
+    .honey { height: 40px; font-size: 15px; }
+    .tabs { display: flex; gap: 4px; margin-top: 16px; overflow-x: auto; }
+    .tab { background: transparent; color: var(--soft); height: 44px; font-size: 15px; border-radius: 8px 8px 0 0; padding: 0 16px; white-space: nowrap; }
+    .tab.on { background: var(--cream); color: var(--cocoa); }
+    /* number tiles */
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 13px; margin-bottom: 21px; }
+    .tile { background: var(--white); border: 1px solid var(--line); border-radius: 13px; padding: 16px; }
+    .tile .head { display: flex; align-items: center; gap: 10px; }
+    .tile .icon { width: 34px; height: 34px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; color: var(--caramel); flex: none; }
+    .tile .icon svg { width: 18px; height: 18px; }
+    .tile b { display: block; font-size: 30px; line-height: 1.15; margin-top: 10px; }
+    .tile .name { font-weight: 600; }
+    .tile .explain { margin: 4px 0 0; }
+    .tile.hero { background: var(--cocoa); border-color: var(--cocoa); color: var(--cream); }
+    .tile.hero .icon { background: rgba(242, 181, 58, 0.18); color: var(--honey); }
+    .tile.hero .explain { color: var(--soft); }
+    /* charts */
+    .bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; }
+    .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 12px; color: var(--muted); }
+    .bar i { display: block; width: 100%; background: var(--caramel); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .bar.today i { background: var(--honey); }
+    .meter { display: grid; grid-template-columns: 170px 1fr 70px; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+    .meter:last-child { border-bottom: 0; }
+    .meter .track { height: 12px; background: var(--tint); border-radius: 6px; overflow: hidden; }
+    .meter .fill { height: 100%; background: var(--caramel); border-radius: 6px; }
+    .meter.drop .fill { background: var(--honey); }
+    .meter .num { text-align: right; font-weight: 600; }
+    .flag { display: inline-block; background: var(--honey); color: var(--cocoa); border-radius: 8px; padding: 0 8px; font-size: 12px; font-weight: 700; margin-left: 6px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: 13px; }
+    td.n { text-align: right; font-weight: 600; white-space: nowrap; }
+    .tag { display: inline-block; background: var(--tint); color: var(--cocoa); border-radius: 8px; padding: 1px 8px; font-size: 13px; font-weight: 600; }
+    .scroll { max-height: 460px; overflow: auto; }
+    .empty { color: var(--muted); padding: 10px 0; }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) { .two { grid-template-columns: 1fr; } .meter { grid-template-columns: 110px 1fr 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 1. password -->
+    <section id="step-login" class="card narrow hidden">
+      <div class="brand"><span class="mark"><img src="logo-mark.png" alt="" /></span><h1>Admin</h1></div>
+      <p class="muted">Log in with your Tatas Lustre account.</p>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required />
+        <button class="full" type="submit">Log in</button>
+      </form>
+      <div class="error" id="login-error"></div>
+    </section>
+
+    <!-- 2a. first time: set up the authenticator app -->
+    <section id="step-enroll" class="card narrow hidden">
+      <h1>Set up two-step login</h1>
+      <p class="muted">Open Google Authenticator (or any authenticator app), tap +, and scan this code.</p>
+      <div id="qr"></div>
+      <p class="muted">Can't scan? Type this key instead: <code id="secret"></code></p>
+      <form id="enroll-form">
+        <label for="enroll-code">The 6-digit code in the app</label>
+        <input id="enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required />
+        <button class="full" type="submit">Turn it on</button>
+      </form>
+      <div class="error" id="enroll-error"></div>
+    </section>
+
+    <!-- 2b. every time after: the code -->
+    <section id="step-code" class="card narrow hidden">
+      <div class="brand"><span class="mark"><img src="logo-mark.png" alt="" /></span><h1>Your code</h1></div>
+      <p class="muted">Enter the 6-digit code from your authenticator app.</p>
+      <form id="code-form">
+        <label for="code">Code</label>
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required />
+        <button class="full" type="submit">Continue</button>
+      </form>
+      <div class="error" id="code-error"></div>
+    </section>
+
+    <!-- 3. the dashboard -->
+    <section id="step-dash" class="hidden">
+      <div class="top">
+        <div class="top-inner">
+          <div class="top-row">
+            <div class="brand"><span class="mark"><img src="logo-mark.png" alt="" /></span><div><h1>Tatas Lustre admin</h1><small id="updated"></small></div></div>
+            <div class="top-actions"><button class="honey" id="refresh">Refresh</button><button class="ghost" id="logout">Log out</button></div>
+          </div>
+          <nav class="tabs" role="tablist">
+            <button class="tab on" data-tab="overview">Overview</button>
+            <button class="tab" data-tab="use">How they use it</button>
+            <button class="tab" data-tab="feedback">Feedback</button>
+            <button class="tab" data-tab="waitlist">Waitlist</button>
+          </nav>
+        </div>
+      </div>
+
+      <div data-panel="overview">
+        <div class="tiles" id="tiles"></div>
+        <div class="card"><h2>New accounts, last 14 days</h2><p class="explain">How many people made an account each day. Today is the honey bar.</p><div class="bars" id="bars"></div></div>
+        <div class="two">
+          <div class="card"><h2>Who they are</h2><p class="explain">What people picked on the first quiz question.</p><table id="who"></table></div>
+          <div class="card"><h2>Hair types</h2><p class="explain">The hair type people picked in the quiz.</p><table id="hair"></table></div>
+        </div>
+      </div>
+
+      <div data-panel="use" class="hidden">
+        <div class="tiles" id="use-tiles"></div>
+        <div class="card"><h2>Phones using the app, last 14 days</h2><p class="explain">How many different phones opened the app each day. Counting started with the app build after 1 Dec 2026.</p><div class="bars" id="use-bars"></div></div>
+        <div class="card"><h2>The quiz: where people stop</h2><p class="explain">How many phones reached each step of the welcome quiz (last 30 days). The biggest drop is marked: that question may be confusing or too long.</p><div id="quiz"></div></div>
+        <div class="two">
+          <div class="card"><h2>Most opened</h2><p class="explain">The screens people open the most. These are what they love.</p><div class="scroll"><table id="top-screens"></table></div></div>
+          <div class="card"><h2>Least opened</h2><p class="explain">Screens few people find. If something useful is here, it may be hard to find.</p><div class="scroll"><table id="low-screens"></table></div></div>
+        </div>
+        <div class="two">
+          <div class="card"><h2>Features used</h2><p class="explain">How often people use each feature, and by how many phones.</p><table id="features"></table></div>
+          <div class="card"><h2>Searches that found nothing</h2><p class="explain">Words people searched for that we don't have yet. Good ideas for new content.</p><table id="searches"></table></div>
+        </div>
+        <p class="muted">Anonymous: each phone has a random number, never a name, email or account. Nothing people type is kept, except a search that found nothing.</p>
+      </div>
+
+      <div data-panel="feedback" class="hidden">
+        <div class="card"><h2>Feedback</h2><p class="explain">Messages sent from Help in the app. Newest first. Each one is also emailed to you.</p><div class="scroll"><table id="feedback"></table></div></div>
+      </div>
+
+      <div data-panel="waitlist" class="hidden">
+        <div class="card"><h2>Waitlist</h2><p class="explain">People who joined the waitlist on tataslustre.com. Newest first.</p><div class="scroll"><table id="waitlist"></table></div></div>
+      </div>
+
+      <p class="muted">Hair photos, chats, diaries and routines always stay private, even here.</p>
+    </section>
+
+    <section id="step-wait" class="card narrow"><p class="muted">Loading…</p></section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script>
+    if (!window.supabase) document.getElementById('step-wait').firstElementChild.textContent = 'Could not load. Check your internet and refresh the page.';
+    const SB_URL = 'https://hyfjkoexwbscfnugunuk.supabase.co';
+    const SB_KEY = 'sb_publishable_yNkEAZVBzcoXuZ_-kmV3uA_E3A6GWid';
+    // The login is kept only for this browser tab (gone when the tab closes)
+    const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { storage: window.sessionStorage, persistSession: true } });
+
+    const $ = (id) => document.getElementById(id);
+    const STEPS = ['step-login', 'step-enroll', 'step-code', 'step-dash', 'step-wait'];
+    const show = (id) => STEPS.forEach((s) => $(s).classList.toggle('hidden', s !== id));
+    const fail = (id, msg) => { const e = $(id); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; };
+    const busy = (form, on) => form.querySelectorAll('button').forEach((b) => (b.disabled = on));
+    let factorId = null;
+
+    // Where to go next after the password
+    async function next() {
+      const { data: s } = await sb.auth.getSession();
+      if (!s.session) return show('step-login');
+      const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal.currentLevel === 'aal2') return loadDash();
+      const { data: f } = await sb.auth.mfa.listFactors();
+      const ready = (f?.totp || []).find((x) => x.status === 'verified');
+      if (ready) { factorId = ready.id; show('step-code'); $('code').focus(); return; }
+      for (const x of f?.all || []) if (x.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: x.id });
+      const { data: en, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Tatas Lustre admin' });
+      if (error) { show('step-login'); return fail('login-error', 'Could not start two-step login: ' + error.message); }
+      factorId = en.id;
+      const img = new Image(); img.alt = 'QR code'; img.src = en.totp.qr_code;
+      $('qr').replaceChildren(img);
+      $('secret').textContent = en.totp.secret;
+      show('step-enroll'); $('enroll-code').focus();
+    }
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); fail('login-error', ''); busy(e.target, true);
+      const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+      busy(e.target, false);
+      $('password').value = '';
+      if (error) return fail('login-error', 'That email and password did not match.');
+      next();
+    });
+
+    async function verify(form, input, errId) {
+      fail(errId, ''); busy(form, true);
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: input.value.trim() });
+      busy(form, false); input.value = '';
+      if (error) return fail(errId, 'That code did not work. Codes change every 30 seconds, try the newest one.');
+      loadDash();
+    }
+    $('enroll-form').addEventListener('submit', (e) => { e.preventDefault(); verify(e.target, $('enroll-code'), 'enroll-error'); });
+    $('code-form').addEventListener('submit', (e) => { e.preventDefault(); verify(e.target, $('code'), 'code-error'); });
+
+    async function logout() { await sb.auth.signOut(); show('step-login'); }
+    $('logout').addEventListener('click', logout);
+    $('refresh').addEventListener('click', () => loadDash());
+
+    // tabs
+    document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
+      document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== t.dataset.tab));
+    }));
+
+    // Log out by itself after 30 minutes of no activity
+    let idle;
+    const resetIdle = () => { clearTimeout(idle); idle = setTimeout(logout, 30 * 60 * 1000); };
+    ['click', 'keydown', 'scroll'].forEach((ev) => addEventListener(ev, resetIdle, { passive: true }));
+
+    // ---- building blocks (text only, never HTML from the server) ----
+    const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = String(text); if (cls) n.className = cls; return n; };
+    const when = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const ICONS = {
+      people: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8',
+      spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
+      calendar: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',
+      flame: 'M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-3-2-4 0 4-2 6-2 9a6 6 0 0 0 6 6z',
+      chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+      mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+      phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+      back: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4',
+    };
+    const icon = (name) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONS[name]); s.append(p); return s; };
+    function tile([ic, value, name, explain, hero]) {
+      const t = el('div', null, 'tile' + (hero ? ' hero' : ''));
+      const head = el('div', null, 'head'); const i = el('span', null, 'icon'); i.append(icon(ic)); head.append(i, el('span', name, 'name'));
+      t.append(head, el('b', value), el('p', explain, 'explain')); return t;
+    }
+    function bars(id, list) {
+      const max = Math.max(1, ...list.map((x) => x.count));
+      $(id).replaceChildren(...list.map((x, n) => {
+        const b = el('div', null, 'bar' + (n === list.length - 1 ? ' today' : '')); const i = el('i'); i.style.height = (x.count / max) * 82 + '%';
+        b.title = x.day + ': ' + x.count; b.append(el('span', x.count || ''), i, el('span', new Date(x.day).getDate())); return b;
+      }));
+    }
+    function rows(table, head, list, numCols = []) {
+      const t = $(table); t.replaceChildren();
+      const tr = el('tr'); head.forEach((h) => tr.append(el('th', h))); t.append(tr);
+      if (!list.length) { const r = el('tr'); const c = el('td', 'Nothing yet', 'empty'); c.colSpan = head.length; r.append(c); t.append(r); return; }
+      list.forEach((cells) => { const r = el('tr'); cells.forEach((c, i) => { const td = el('td', c instanceof Node ? null : c ?? '', numCols.includes(i) ? 'n' : ''); if (c instanceof Node) td.append(c); r.append(td); }); t.append(r); });
+    }
+    const sorted = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '0%');
+
+    // friendly names for screens and features
+    const SCREENS = { '/home': 'Home', '/today': 'Today', '/learn': 'Learn', '/coach': 'Coach', '/growth': 'Growth', '/me': 'Me', '/welcome': 'Welcome', '/': 'Opening', '/calendar': 'Hair year calendar', '/routine': 'My routine (editor)', '/products': 'My products', '/styles': 'Styles for you', '/kit': 'Your hair kit', '/nutrition': 'Eat for your hair', '/challenges': 'Challenges', '/friends': 'Friends', '/coins': 'Coins', '/month': 'Your hair month', '/help': 'Help', '/wash-mode': 'Wash day mode', '/diary-add': 'Add to diary', '/growth-check': 'Length check', '/ai-check': 'Quick check (AI)', '/glossary': 'Hair words', '/log-in': 'Log in', '/sign-up': 'Sign up', '/premium': 'Premium', '/clients': 'Clients', '/bookings': 'Bookings', '/academy': 'Academy' };
+    const GROUPS = { '/how/': 'Guide: ', '/story/': 'Lesson: ', '/oil/': 'Oil: ', '/style/': 'Style: ', '/chat/': 'Coach chat', '/quiz/': 'Quiz: ', '/course/': 'Course: ', '/client/': 'Client page', '/challenge/': 'Challenge: ', '/guide/': 'Concern guide: ' };
+    function screenLabel(p) {
+      if (SCREENS[p]) return SCREENS[p];
+      for (const [k, v] of Object.entries(GROUPS)) if (p.startsWith(k)) { const rest = p.slice(k.length).replace(/[-_]/g, ' '); return v.endsWith(': ') ? v + (rest === ':id' ? '' : rest) : v; }
+      return p;
+    }
+    const FEATURES = { tick: 'Ticking a routine step', 'share:affirmation': 'Sharing the affirmation', 'ai:chat': 'Coach questions', 'ai:recap': 'Weekly recap', 'ai:label': 'Product label check', 'ai:photo': 'Hair photo check', 'ai:scan': 'Scan a product', 'ai:shelf': 'Add a few products', 'ai:routine': 'Change routine by asking', 'ai:aftercare': 'Stylist aftercare', 'ai:caption': 'Stylist caption' };
+    const QUIZ = [['/welcome', 'Welcome'], ['/quiz/who', 'Who'], ['/quiz/type', 'Hair type'], ['/quiz/porosity', 'Porosity'], ['/quiz/dreams', 'Dreams'], ['/quiz/concerns', 'Concerns'], ['/quiz/wash', 'Wash day'], ['/quiz/building', 'Building'], ['/quiz/ready', 'Routine ready'], ['/home', 'Home']];
+
+    function drawUse(u) {
+      if (!u) { $('use-tiles').replaceChildren(el('p', 'No app use numbers yet.', 'muted')); return; }
+      const back = u.came_back || { new: 0, back: 0 };
+      $('use-tiles').replaceChildren(...[
+        ['phone', u.phones_today, 'Phones today', 'Different phones that opened the app today.', true],
+        ['phone', u.phones_7d, 'Phones this week', 'Different phones that opened the app in the last 7 days.'],
+        ['phone', u.phones_30d, 'Phones this month', 'Different phones in the last 30 days.'],
+        ['back', pct(back.back, back.new), 'Came back', back.back + ' of ' + back.new + ' phones used the app on more than one day (last 30 days). Higher is better.'],
+      ].map(tile));
+      bars('use-bars', u.phones_by_day || []);
+      // quiz funnel
+      const q = u.quiz || {}; const first = q['/welcome'] || q['/quiz/who'] || 0;
+      let worst = -1, worstDrop = 0;
+      QUIZ.forEach(([k], i) => { if (i) { const d = (q[QUIZ[i - 1][0]] || 0) - (q[k] || 0); if (d > worstDrop) { worstDrop = d; worst = i; } } });
+      $('quiz').replaceChildren(...QUIZ.map(([k, name], i) => {
+        const n = q[k] || 0; const m = el('div', null, 'meter' + (i === worst ? ' drop' : ''));
+        const label = el('span', name); if (i === worst) label.append(el('span', 'most stop here', 'flag'));
+        const tr = el('div', null, 'track'); const f = el('div', null, 'fill'); f.style.width = (first ? (n / first) * 100 : 0) + '%'; tr.append(f);
+        m.append(label, tr, el('span', n + ' · ' + pct(n, first), 'num')); return m;
+      }));
+      const screens = (u.screens || []).filter((s) => !s.screen.startsWith('/quiz/'));
+      rows('top-screens', ['Screen', 'Phones', 'Opens'], screens.slice(0, 20).map((s) => [screenLabel(s.screen), s.people, s.views]), [1, 2]);
+      rows('low-screens', ['Screen', 'Phones', 'Opens'], screens.slice(-15).reverse().map((s) => [screenLabel(s.screen), s.people, s.views]), [1, 2]);
+      rows('features', ['Feature', 'Times', 'Phones'], (u.features || []).map((f) => [FEATURES[f.feature] || f.feature, f.times, f.people]), [1, 2]);
+      rows('searches', ['Searched for', 'Times'], (u.searches || []).map((s) => [s.words, s.times]), [1]);
+    }
+
+    async function loadDash() {
+      show('step-wait');
+      const { data, error } = await sb.functions.invoke('admin', { body: { action: 'overview' } });
+      if (error || !data?.data) {
+        await sb.auth.signOut();
+        show('step-login');
+        return fail('login-error', 'This account is not allowed here.');
+      }
+      const d = data.data;
+      $('updated').textContent = 'Updated ' + when(new Date().toISOString());
+      $('tiles').replaceChildren(...[
+        ['people', d.accounts, 'Accounts', 'Everyone who has made an account.', true],
+        ['spark', d.new_today, 'New today', 'Accounts made today.'],
+        ['calendar', d.new_7d, 'New this week', 'Accounts made in the last 7 days.'],
+        ['calendar', d.new_30d, 'New this month', 'Accounts made in the last 30 days.'],
+        ['flame', d.active_today, 'Active today', 'People with an account who ticked a step today.'],
+        ['flame', d.active_7d, 'Active this week', 'People with an account who ticked a step in the last 7 days.'],
+        ['chat', d.coach_today, 'Coach today', 'Questions asked to the AI coach today.'],
+        ['chat', d.coach_7d, 'Coach this week', d.coach_people_7d + (d.coach_people_7d === 1 ? ' person' : ' people') + ' asked the coach in the last 7 days.'],
+        ['mail', d.waitlist_total, 'Waitlist', 'People waiting for the app, from the website.'],
+      ].map(tile));
+      bars('bars', d.signups_by_day);
+      rows('who', ['Using it as', 'People'], sorted(d.who), [1]);
+      rows('hair', ['Hair type', 'People'], sorted(d.hair), [1]);
+      rows('feedback', ['When', 'Topic', 'Message', 'Reply to'], d.feedback.map((f) => [when(f.created_at), el('span', f.topic, 'tag'), f.message, f.reply_to]));
+      rows('waitlist', ['When', 'Email', 'For'], d.waitlist.map((w) => [when(w.created_at), w.email, w.who]));
+      drawUse(data.usage);
+      show('step-dash'); resetIdle();
+    }
+
+    next();
+  </script>
+</body>
+</html>
