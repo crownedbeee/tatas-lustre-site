@@ -111,8 +111,8 @@
     .hero-ctas { display: grid; gap: 12px; }
     /* the bottom of the hero (DeBee): a row of faces, then a gentle scroll hint */
     @media (max-width: 899px) { .hero .kicker { font-size: 11px; letter-spacing: 0.08em; } } /* one line on phones */
-    .faces { display: flex; margin-bottom: 18px; } /* the four faces sit above the yellow line (DeBee) */
-    .faces img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--cocoa); margin-left: -10px; }
+    .faces { display: flex; margin-bottom: 18px; } /* the five faces (queen, king, teen, little one, relaxed) sit above the yellow line (DeBee) */
+    .faces img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--night); margin-left: -10px; }
     .faces img:first-child { margin-left: 0; }
     .trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 30px; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
     .trust span::before { content: ''; margin-right: 6px; display: inline-block; width: 0.78em; height: 0.78em; vertical-align: -0.08em; background: var(--honey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; } /* little honey drops, not stars (DeBee) */
@@ -406,7 +406,7 @@
     <!-- Hero: words on cocoa, the photo filling the right half -->
     <section class="hero" aria-label="Tatas Lustre" style="padding: 0">
       <div class="hero-text">
-        <span class="faces" aria-hidden="true"><img src="images/queen-twistout.webp" alt="" style="object-position: center 25%" /><img src="images/man-locs.webp" alt="" style="object-position: center 20%" /><img src="images/teen.webp" alt="" style="object-position: center 35%" /><img src="images/kids.webp" alt="" style="object-position: 40% 30%" /></span>
+        <span class="faces" aria-hidden="true"><img src="images/queen-twistout.webp" alt="" style="object-position: center 25%" /><img src="images/man-locs.webp" alt="" style="object-position: center 20%" /><img src="images/teen.webp" alt="" style="object-position: center 35%" /><img src="images/kids.webp" alt="" style="object-position: 40% 30%" /><img src="images/relaxed-face.jpg" alt="" style="object-position: center 30%" /></span>
         <span class="kicker">Made for every crown, natural or relaxed</span>
         <h1>The Nub Of <span>Hair Radiance</span></h1>
         <p class="lead">Your hair has waited long enough for a routine that truly gets it. Tiny daily steps, made for your crown, so the length you grow is the length you keep.</p>
@@ -467,10 +467,21 @@
         </div>
       </div>
 
-      <div class="split cocoa flip">
+      <!-- Relaxed hair (DeBee, 1 Dec 2026) -->
+      <div class="split cocoa flip" id="relaxed">
+        <div class="photo"><img src="images/relaxed-long.jpg" alt="A smiling woman looking over her shoulder, with long, glossy relaxed hair" width="1600" height="900" loading="lazy" style="object-position: 22% center" /></div>
+        <div class="words reveal">
+          <span class="num">02 · RELAXED HAIR</span>
+          <h2>Relaxed hair, loved too</h2>
+          <p>Relaxed hair can grow long and strong. Get a gentle routine with the right balance of protein and moisture, easy tips for safer touch-ups, and care that helps you keep every inch you grow.</p>
+          <span class="pill"><span class="spark" aria-hidden="true"></span> Strong, soft and long</span>
+        </div>
+      </div>
+
+      <div class="split cocoa">
         <div class="photo"><img src="images/friends.webp" alt="Two friends laughing together, one with a big curly afro" width="2048" height="1536" loading="lazy" style="object-position: 60% center" /></div>
         <div class="words reveal">
-          <span class="num">02 · YOUR HAIR COACH</span>
+          <span class="num">03 · YOUR HAIR COACH</span>
           <h2>Your hair questions, answered kindly</h2>
           <p>Breakage? Dryness? Dandruff? Hair that just won’t grow? Ask anything, any time, and get clear, gentle steps made for your hair.</p>
           <span class="pill"><span class="ai-tag"><span class="spark" aria-hidden="true"></span> AI</span> Always on, never judgy</span>
@@ -481,7 +492,7 @@
         <img src="images/growth.webp" alt="A happy woman showing the length of her long curls" width="2048" height="1536" loading="lazy" />
         <div class="wrap">
           <div class="words reveal">
-            <span class="num">03 · YOUR GROWTH</span>
+            <span class="num">04 · YOUR GROWTH</span>
             <h2>Your hair is growing. Here’s the proof.</h2>
             <p>We believe in your hair, and soon you will too. Little monthly check-ins let you look back and see, with your own eyes, how far it has grown. For your eyes only.</p>
             <span class="pill"><span class="spark" aria-hidden="true"></span> Your photos stay private</span>
@@ -492,7 +503,7 @@
       <div class="split cocoa together">
         <div class="photo wide"><img src="images/together.webp" alt="Two friends with natural hair laughing and high-fiving" width="2048" height="1152" loading="lazy" style="object-position: 50% 30%" /></div>
         <div class="words reveal">
-          <span class="num">04 · STAY ON TRACK TOGETHER</span>
+          <span class="num">05 · STAY ON TRACK TOGETHER</span>
           <h2>Better together, every single day</h2>
           <p>Keep your streak glowing, cheer your friends on and take on fun little challenges side by side. At the end of each month, look back on your own hair story and feel proud of every step.</p>
           <span class="pill"><span class="spark" aria-hidden="true"></span> Little wins, every day</span>
