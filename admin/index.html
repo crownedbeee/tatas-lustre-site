@@ -35,30 +35,45 @@
     .error { color: var(--cocoa); background: var(--tint); border-radius: 8px; padding: 10px 12px; margin-top: 13px; display: none; }
     #qr img { width: 200px; height: 200px; display: block; margin: 13px auto; }
     code { background: var(--tint); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
-    /* top bar */
-    .top { background: var(--cocoa); color: var(--cream); margin: 0 -16px 21px; padding: 18px 16px 0; }
-    .top-inner { max-width: 1080px; margin: 0 auto; }
-    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .top .brand .mark { background: rgba(255, 255, 255, 0.08); }
-    .top small { color: var(--soft); }
-    .top-actions { display: flex; gap: 8px; }
-    .ghost { height: 40px; font-size: 15px; background: transparent; color: var(--cream); border: 1px solid rgba(251, 246, 238, 0.3); }
-    .honey { height: 40px; font-size: 15px; }
-    .tabs { display: flex; gap: 4px; margin-top: 16px; overflow-x: auto; }
-    .tab { background: transparent; color: var(--soft); height: 44px; font-size: 15px; border-radius: 8px 8px 0 0; padding: 0 16px; white-space: nowrap; }
-    .tab.on { background: var(--cream); color: var(--cocoa); }
-    /* number tiles */
-    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 13px; margin-bottom: 21px; }
-    .tile { background: var(--white); border: 1px solid var(--line); border-radius: 13px; padding: 16px; }
-    .tile .head { display: flex; align-items: center; gap: 10px; }
+    /* top: the logo as tall as the title and date, icon buttons on the right (DeBee) */
+    .top { position: sticky; top: 0; z-index: 5; background: var(--cream); margin: 0 -16px 21px; padding: 18px 16px 16px; border-bottom: 1px solid var(--line); }
+    .top-inner { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .title { display: flex; align-items: center; gap: 12px; }
+    .title img { height: 50px; width: auto; display: block; }
+    .title h1 { line-height: 1.2; }
+    .title small { color: var(--muted); font-size: 13px; }
+    .icons { display: flex; gap: 8px; }
+    .icon-btn { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; background: var(--white); color: var(--cocoa); border: 1px solid var(--line); border-radius: 8px; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn:hover { background: var(--tint); }
+    .icon-btn.spin svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* tabs: one calm switch, like the app */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--tint); border-radius: 8px; }
+    .tab { flex: 1; height: 40px; padding: 0 14px; font-size: 15px; font-weight: 600; background: transparent; color: var(--muted); border-radius: 6px; white-space: nowrap; }
+    .tab.on { background: var(--cocoa); color: var(--white); }
+    /* cards and number tiles: one gap everywhere (21) */
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 21px; margin-bottom: 21px; }
+    .tile { background: var(--white); border: 1px solid var(--line); border-radius: 13px; padding: 18px; }
+    .tile .head { display: flex; align-items: center; justify-content: space-between; }
+    .card-head { display: flex; align-items: center; gap: 10px; }
+    .card-head { margin-bottom: 16px; }
+    .card-head h2 { flex: 1; }
     .tile .icon { width: 34px; height: 34px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; color: var(--caramel); flex: none; }
     .tile .icon svg { width: 18px; height: 18px; }
-    .tile b { display: block; font-size: 30px; line-height: 1.15; margin-top: 10px; }
-    .tile .name { font-weight: 600; }
-    .tile .explain { margin: 4px 0 0; }
-    .tile.hero { background: var(--cocoa); border-color: var(--cocoa); color: var(--cream); }
+    .tile .name { display: block; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .tile.hero .name { color: rgba(255, 255, 255, 0.75); }
+    .tile b { display: block; font-size: 32px; line-height: 1.15; margin-top: 14px; }
+    .tile.hero { background: var(--cocoa); border-color: var(--cocoa); color: var(--white); }
     .tile.hero .icon { background: rgba(242, 181, 58, 0.18); color: var(--honey); }
-    .tile.hero .explain { color: var(--soft); }
+    .tile.hero .info { color: rgba(255, 255, 255, 0.7); border-color: rgba(255, 255, 255, 0.3); }
+    /* the little "i": tap it for what the number means */
+    .info { position: relative; width: 24px; height: 24px; padding: 0; flex: none; border-radius: 50%; background: transparent; border: 1px solid var(--line); color: var(--muted); font: 700 13px 'Plus Jakarta Sans', sans-serif; display: grid; place-items: center; }
+    .info:hover { color: var(--cocoa); border-color: var(--outline); }
+    .tip { position: absolute; z-index: 10; max-width: 260px; background: var(--cocoa); color: var(--white); font-size: 13px; line-height: 1.45; font-weight: 500; padding: 10px 12px; border-radius: 8px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; }
+    .two > .card { margin-bottom: 21px; }
     /* charts */
     .bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; }
     .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 12px; color: var(--muted); }
@@ -71,7 +86,6 @@
     .meter.drop .fill { background: var(--honey); }
     .meter .num { text-align: right; font-weight: 600; }
     .flag { display: inline-block; background: var(--honey); color: var(--cocoa); border-radius: 8px; padding: 0 8px; font-size: 12px; font-weight: 700; margin-left: 6px; }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; }
     table { width: 100%; border-collapse: collapse; }
     td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { font-weight: 600; color: var(--muted); font-size: 13px; }
@@ -80,7 +94,7 @@
     .scroll { max-height: 460px; overflow: auto; }
     .empty { color: var(--muted); padding: 10px 0; }
     .hidden { display: none !important; }
-    @media (max-width: 720px) { .two { grid-template-columns: 1fr; } .meter { grid-template-columns: 110px 1fr 56px; } }
+    @media (max-width: 720px) { .tabs { grid-template-columns: 1fr 1fr; } .title img { height: 44px; } .title h1 { font-size: 19px; } .two { grid-template-columns: 1fr; gap: 0; } .tiles { grid-template-columns: 1fr 1fr; } .tile b { font-size: 26px; } .meter { grid-template-columns: 110px 1fr 56px; } }
   </style>
 </head>
 <body>
@@ -130,8 +144,11 @@
       <div class="top">
         <div class="top-inner">
           <div class="top-row">
-            <div class="brand"><span class="mark"><img src="logo-mark.png" alt="" /></span><div><h1>Tatas Lustre admin</h1><small id="updated"></small></div></div>
-            <div class="top-actions"><button class="honey" id="refresh">Refresh</button><button class="ghost" id="logout">Log out</button></div>
+            <div class="title"><img src="logo-mark.png" alt="Tatas Lustre" /><div><h1>Tatas Lustre admin</h1><small id="updated"></small></div></div>
+            <div class="icons">
+              <button class="icon-btn" id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></button>
+              <button class="icon-btn" id="logout" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg></button>
+            </div>
           </div>
           <nav class="tabs" role="tablist">
             <button class="tab on" data-tab="overview">Overview</button>
@@ -144,34 +161,34 @@
 
       <div data-panel="overview">
         <div class="tiles" id="tiles"></div>
-        <div class="card"><h2>New accounts, last 14 days</h2><p class="explain">How many people made an account each day. Today is the honey bar.</p><div class="bars" id="bars"></div></div>
+        <div class="card"><div class="card-head"><h2>New accounts, last 14 days</h2><button class="info" data-tip="How many people made an account each day. Today is the honey bar." aria-label="What this means">i</button></div><div class="bars" id="bars"></div></div>
         <div class="two">
-          <div class="card"><h2>Who they are</h2><p class="explain">What people picked on the first quiz question.</p><table id="who"></table></div>
-          <div class="card"><h2>Hair types</h2><p class="explain">The hair type people picked in the quiz.</p><table id="hair"></table></div>
+          <div class="card"><div class="card-head"><h2>Who they are</h2><button class="info" data-tip="What people picked on the first quiz question." aria-label="What this means">i</button></div><table id="who"></table></div>
+          <div class="card"><div class="card-head"><h2>Hair types</h2><button class="info" data-tip="The hair type people picked in the quiz." aria-label="What this means">i</button></div><table id="hair"></table></div>
         </div>
       </div>
 
       <div data-panel="use" class="hidden">
         <div class="tiles" id="use-tiles"></div>
-        <div class="card"><h2>Phones using the app, last 14 days</h2><p class="explain">How many different phones opened the app each day. Counting started with the app build after 1 Dec 2026.</p><div class="bars" id="use-bars"></div></div>
-        <div class="card"><h2>The quiz: where people stop</h2><p class="explain">How many phones reached each step of the welcome quiz (last 30 days). The biggest drop is marked: that question may be confusing or too long.</p><div id="quiz"></div></div>
+        <div class="card"><div class="card-head"><h2>Phones using the app, last 14 days</h2><button class="info" data-tip="How many different phones opened the app each day. Counting started with the app build after 1 Dec 2026." aria-label="What this means">i</button></div><div class="bars" id="use-bars"></div></div>
+        <div class="card"><div class="card-head"><h2>The quiz: where people stop</h2><button class="info" data-tip="How many phones reached each step of the welcome quiz (last 30 days). The biggest drop is marked: that question may be confusing or too long." aria-label="What this means">i</button></div><div id="quiz"></div></div>
         <div class="two">
-          <div class="card"><h2>Most opened</h2><p class="explain">The screens people open the most. These are what they love.</p><div class="scroll"><table id="top-screens"></table></div></div>
-          <div class="card"><h2>Least opened</h2><p class="explain">Screens few people find. If something useful is here, it may be hard to find.</p><div class="scroll"><table id="low-screens"></table></div></div>
+          <div class="card"><div class="card-head"><h2>Most opened</h2><button class="info" data-tip="The screens people open the most. These are what they love." aria-label="What this means">i</button></div><div class="scroll"><table id="top-screens"></table></div></div>
+          <div class="card"><div class="card-head"><h2>Least opened</h2><button class="info" data-tip="Screens few people find. If something useful is here, it may be hard to find." aria-label="What this means">i</button></div><div class="scroll"><table id="low-screens"></table></div></div>
         </div>
         <div class="two">
-          <div class="card"><h2>Features used</h2><p class="explain">How often people use each feature, and by how many phones.</p><table id="features"></table></div>
-          <div class="card"><h2>Searches that found nothing</h2><p class="explain">Words people searched for that we don't have yet. Good ideas for new content.</p><table id="searches"></table></div>
+          <div class="card"><div class="card-head"><h2>Features used</h2><button class="info" data-tip="How often people use each feature, and by how many phones." aria-label="What this means">i</button></div><table id="features"></table></div>
+          <div class="card"><div class="card-head"><h2>Searches that found nothing</h2><button class="info" data-tip="Words people searched for that we don't have yet. Good ideas for new content." aria-label="What this means">i</button></div><table id="searches"></table></div>
         </div>
         <p class="muted">Anonymous: each phone has a random number, never a name, email or account. Nothing people type is kept, except a search that found nothing.</p>
       </div>
 
       <div data-panel="feedback" class="hidden">
-        <div class="card"><h2>Feedback</h2><p class="explain">Messages sent from Help in the app. Newest first. Each one is also emailed to you.</p><div class="scroll"><table id="feedback"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Feedback</h2><button class="info" data-tip="Messages sent from Help in the app. Newest first. Each one is also emailed to you." aria-label="What this means">i</button></div><div class="scroll"><table id="feedback"></table></div></div>
       </div>
 
       <div data-panel="waitlist" class="hidden">
-        <div class="card"><h2>Waitlist</h2><p class="explain">People who joined the waitlist on tataslustre.com. Newest first.</p><div class="scroll"><table id="waitlist"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Waitlist</h2><button class="info" data-tip="People who joined the waitlist on tataslustre.com. Newest first." aria-label="What this means">i</button></div><div class="scroll"><table id="waitlist"></table></div></div>
       </div>
 
       <p class="muted">Hair photos, chats, diaries and routines always stay private, even here.</p>
@@ -235,13 +252,30 @@
 
     async function logout() { await sb.auth.signOut(); show('step-login'); }
     $('logout').addEventListener('click', logout);
-    $('refresh').addEventListener('click', () => loadDash());
+    $('refresh').addEventListener('click', async () => { const b = $('refresh'); b.classList.add('spin'); await loadDash(true); b.classList.remove('spin'); });
 
     // tabs
     document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
       document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== t.dataset.tab));
     }));
+
+    // "What this means": tap the i
+    let tipEl = null;
+    const closeTip = () => { tipEl?.remove(); tipEl = null; };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.info');
+      if (!b) return closeTip();
+      const same = tipEl && tipEl.dataset.for === b.dataset.tip;
+      closeTip();
+      if (same) return;
+      tipEl = el('div', b.dataset.tip, 'tip'); tipEl.dataset.for = b.dataset.tip;
+      document.body.append(tipEl);
+      const r = b.getBoundingClientRect(), w = tipEl.offsetWidth;
+      tipEl.style.top = (scrollY + r.bottom + 8) + 'px';
+      tipEl.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + 'px';
+    });
+    addEventListener('scroll', closeTip, { passive: true });
 
     // Log out by itself after 30 minutes of no activity
     let idle;
@@ -264,8 +298,10 @@
     const icon = (name) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONS[name]); s.append(p); return s; };
     function tile([ic, value, name, explain, hero]) {
       const t = el('div', null, 'tile' + (hero ? ' hero' : ''));
-      const head = el('div', null, 'head'); const i = el('span', null, 'icon'); i.append(icon(ic)); head.append(i, el('span', name, 'name'));
-      t.append(head, el('b', value), el('p', explain, 'explain')); return t;
+      const head = el('div', null, 'head'); const i = el('span', null, 'icon'); i.append(icon(ic));
+      const info = el('button', 'i', 'info'); info.dataset.tip = explain; info.setAttribute('aria-label', 'What this means');
+      head.append(i, info);
+      t.append(head, el('b', value), el('span', name, 'name')); return t;
     }
     function bars(id, list) {
       const max = Math.max(1, ...list.map((x) => x.count));
@@ -321,8 +357,8 @@
       rows('searches', ['Searched for', 'Times'], (u.searches || []).map((s) => [s.words, s.times]), [1]);
     }
 
-    async function loadDash() {
-      show('step-wait');
+    async function loadDash(quiet) {
+      if (!quiet) show('step-wait');
       const { data, error } = await sb.functions.invoke('admin', { body: { action: 'overview' } });
       if (error || !data?.data) {
         await sb.auth.signOut();
@@ -331,6 +367,7 @@
       }
       const d = data.data;
       $('updated').textContent = 'Updated ' + when(new Date().toISOString());
+      closeTip();
       $('tiles').replaceChildren(...[
         ['people', d.accounts, 'Accounts', 'Everyone who has made an account.', true],
         ['spark', d.new_today, 'New today', 'Accounts made today.'],
