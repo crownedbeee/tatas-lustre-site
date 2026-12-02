@@ -1,5 +1,6 @@
 /* Hair tips pages (built by tips/build.mjs). Same colours and font as the landing page. */
 :root {
+  --cocoa-deep: #221A1A; --sand: #E9D3B8;
   --cocoa: #3A2318; --night: #2A2020; --honey: #F2B53A; --caramel: #A86F45; --beige: #F3E2CE;
   --cream: #FBF6EE; --white: #FFFFFF; --ink: #2A1A12; --muted: #8B7565; --line: #EFE5D6;
 }
@@ -40,6 +41,7 @@ h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; letter-spacing: -0.03e
 .cta { background: var(--night); color: var(--cream); border-radius: 13px; padding: 28px 24px; margin-top: 32px; }
 .cta h2 { color: var(--white) !important; margin: 0 0 8px !important; }
 .cta p { color: rgba(251, 246, 238, 0.8); margin: 0 0 18px !important; }
+.cta .btn { width: 100%; height: 55px; }
 
 /* tip cards */
 .more h2 { margin-top: 40px; }
@@ -50,11 +52,26 @@ h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; letter-spacing: -0.03e
 .card-body strong { color: var(--cocoa); font-size: 18px; line-height: 1.3; }
 .card-body span { color: var(--muted); font-size: 15px; line-height: 1.5; }
 
-footer { background: var(--night); color: rgba(251, 246, 238, 0.8); padding: 40px 0; text-align: center; }
-.foot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.foot .tag { color: var(--white); font-weight: 600; }
-.foot-links a { color: rgba(251, 246, 238, 0.85); }
-.foot .small { font-size: 13px; color: rgba(251, 246, 238, 0.6); }
+/* footer: the same as the home page (rules copied from landing/index.html) */
+footer { position: relative; background: var(--cocoa-deep); color: rgba(255, 255, 255, 0.65); padding: 72px 0 32px; overflow: hidden; }
+footer::before { content: ''; position: absolute; inset: 0; background: url('/images/texture.webp') center / cover; opacity: 0.07; }
+footer .wrap { position: relative; }
+.foot-top { display: grid; gap: 40px; padding-bottom: 48px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.foot-logo { width: 130px; height: auto; }
+@media (max-width: 899px) { .foot-logo { width: 84px; } } /* phones: a smaller footer logo (DeBee) */
+.foot-brand .tag { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; color: var(--white); letter-spacing: -0.02em; line-height: 1.1; margin-top: 24px; max-width: 420px; }
+.foot-brand .tag span { color: var(--sand); }
+.foot-cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+.foot-cols h4 { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--honey); margin-bottom: 14px; }
+.foot-cols a, .foot-cols span { display: block; overflow-wrap: anywhere; text-decoration: none; color: rgba(255, 255, 255, 0.75); font-size: 15px; padding: 5px 0; }
+.foot-cols a:hover { color: var(--white); }
+.socials { display: flex; gap: 10px; }
+.foot-cols a.icon-link { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); color: var(--white); transition: background .2s, border-color .2s; }
+.foot-cols a.icon-link:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.35); }
+.foot-cols .soon { color: rgba(255, 255, 255, 0.4); }
+.foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 24px; font-size: 14px; color: rgba(255, 255, 255, 0.45); }
+@media (min-width: 900px) { .foot-top { grid-template-columns: 1.2fr 1fr; } .foot-cols { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 420px) { .foot-brand .tag { font-size: 24px; } }
 
 /* phones: a menu button opens the links and Join the waitlist (DeBee, 2 Dec 2026) */
 .menu-btn { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); background: transparent; color: var(--cream); cursor: pointer; }
