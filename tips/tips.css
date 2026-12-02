@@ -56,7 +56,18 @@ footer { background: var(--night); color: rgba(251, 246, 238, 0.8); padding: 40p
 .foot-links a { color: rgba(251, 246, 238, 0.85); }
 .foot .small { font-size: 13px; color: rgba(251, 246, 238, 0.6); }
 
-@media (max-width: 640px) {
-  .links { display: none; }
+/* phones: a menu button opens the links and Join the waitlist (DeBee, 2 Dec 2026) */
+.menu-btn { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); background: transparent; color: var(--cream); cursor: pointer; }
+.menu-btn .m-close { display: none; }
+.menu-open .menu-btn .m-open { display: none; }
+.menu-open .menu-btn .m-close { display: inline; }
+.menu-panel { border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 0 20px; }
+.menu-panel .wrap { display: flex; flex-direction: column; }
+.menu-panel a:not(.btn) { color: var(--cream); text-decoration: none; font-weight: 600; font-size: 18px; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.menu-panel .btn { margin-top: 18px; width: 100%; height: 55px; }
+@media (max-width: 899px) {
+  .links, .top-inner > .btn { display: none; }
+  .menu-btn { display: inline-flex; }
   .top-inner { justify-content: space-between; }
 }
+@media (min-width: 900px) { .menu-panel { display: none !important; } }

@@ -28,10 +28,29 @@
   <header class="top">
     <div class="wrap top-inner">
       <a class="brand" href="/" aria-label="Tatas Lustre home"><img src="/images/logo-full.png" alt="Tatas Lustre" width="47" height="50" /></a>
-      <nav class="links" aria-label="Main"><a href="/tips/">Hair tips</a></nav>
+      <nav class="links" aria-label="Main"><a href="/#promise">Our promise</a><a href="/#stylists">For stylists</a><a href="/tips/">Hair tips</a><a href="/#faq">Questions</a></nav>
       <a class="btn" href="/#join">Join the waitlist</a>
+      <button class="menu-btn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="m-open" d="M4 7h16M4 12h16M4 17h16"/><path class="m-close" d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="menu-panel" id="menu" hidden>
+      <div class="wrap">
+        <a href="/">Home</a>
+        <a href="/#promise">Our promise</a>
+        <a href="/#stylists">For stylists</a>
+        <a href="/tips/">Hair tips</a>
+        <a href="/#faq">Questions</a>
+        <a class="btn" href="/#join">Join the waitlist</a>
+      </div>
     </div>
   </header>
+  <script>
+    (() => {
+      const b = document.querySelector('.menu-btn'), m = document.getElementById('menu');
+      const set = (o) => { m.hidden = !o; document.documentElement.classList.toggle('menu-open', o); b.setAttribute('aria-expanded', String(o)); b.setAttribute('aria-label', o ? 'Close the menu' : 'Open the menu'); };
+      b.addEventListener('click', () => set(m.hidden));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    })();
+  </script>
 
   <main class="wrap article">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Hair tips</nav>
