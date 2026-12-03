@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/tips/tips.css?v=2e7384b7" />
+  <link rel="stylesheet" href="/tips/tips.css?v=28e147de" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Retain Length on Natural Hair: 7 Gentle Habits","description":"Natural hair grows about half an inch a month. If yours never seems longer, it is breaking as fast as it grows. Seven gentle habits to keep your length.","image":"https://tataslustre.com/images/growth.webp","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"publisher":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"mainEntityOfPage":"https://tataslustre.com/tips/length-retention/","inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tataslustre.com/"},{"@type":"ListItem","position":2,"name":"Hair tips","item":"https://tataslustre.com/tips/"},{"@type":"ListItem","position":3,"name":"How to keep the length you grow","item":"https://tataslustre.com/tips/length-retention/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How fast does natural hair grow?","acceptedAnswer":{"@type":"Answer","text":"For most people, about half an inch (1.25 cm) a month, or about 6 inches (15 cm) a year. Genes, health, food and stress all play a part."}},{"@type":"Question","name":"Do protective styles make hair grow faster?","acceptedAnswer":{"@type":"Answer","text":"No style makes hair grow faster. Protective styles help you keep length because your ends are tucked away and handled less, as long as they are not too tight."}},{"@type":"Question","name":"Do I need to trim my hair to grow it?","acceptedAnswer":{"@type":"Answer","text":"Trimming does not speed up growth. It removes split ends before they travel up the strand and cause more breakage, so you keep more length over time."}}]}]}</script>
 </head>
 <body>
@@ -139,6 +139,10 @@
               <button type="button" class="chip" data-who="family" aria-pressed="false">For my family</button>
               <button type="button" class="chip" data-who="stylist" aria-pressed="false">I’m a stylist</button>
             </div>
+            <!-- the lawyer's notice and consent (Privacy Policy section 14; DeBee, 3 Dec 2026) -->
+            <p class="notice">We use your email only to tell you when Tatas Lustre launches. It is kept safely with Supabase, and we get a note through Resend. Ask us to remove you any time. We delete it at launch unless you choose to stay on our mailing list.</p>
+            <label class="check"><input type="checkbox" name="consent" /><span>I agree to you keeping my email to tell me when Tatas Lustre launches.</span></label>
+            <label class="check"><input type="checkbox" name="mailing" /><span>Also keep me on your mailing list for news and offers after launch (optional).</span></label>
             <button class="btn btn-cocoa" type="submit" style="margin-top: 8px">Join the waitlist</button>
             <p class="form-msg" id="form-msg" role="status"></p>
             <p class="promise-line"><span class="spark" aria-hidden="true"></span> No spam. Just one email when we launch.</p>
@@ -184,18 +188,25 @@
       e.preventDefault();
       const email = form.email.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (msg.textContent = 'That email doesn’t look right. Check it?');
+      if (!form.consent.checked) return (msg.textContent = 'Please tick the box to say we can keep your email.');
+      const mailing = form.mailing.checked;
       const button = form.querySelector('button[type=submit]');
       button.disabled = true;
       msg.textContent = '';
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+        const post = (body) => fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
           method: 'POST',
           headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ email, who }),
+          body: JSON.stringify(body),
         });
+        let res = await post({ email, who, mailing });
+        // before migration 018 runs, the table has no mailing column: join without it
+        if (res.status === 400) res = await post({ email, who });
         if (res.ok || res.status === 409) {
           msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! We’ll be in touch soon.';
           form.email.value = '';
+          form.consent.checked = false;
+          form.mailing.checked = false;
         } else msg.textContent = 'That didn’t work. Please try again.';
       } catch {
         msg.textContent = 'You seem to be offline. Please try again.';

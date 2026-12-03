@@ -275,6 +275,9 @@
     .chip[aria-pressed="true"] { background: var(--cream); border-color: var(--white); color: var(--cocoa); }
     .join-panel .btn-cocoa { background: var(--honey); color: var(--cocoa); height: 58px; width: 100%; }
     .form-msg { min-height: 24px; font-weight: 700; color: var(--sand); }
+    .notice { font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.6); margin-top: 4px; }
+    .check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, 0.85); cursor: pointer; }
+    .check input { flex: none; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--honey); cursor: pointer; }
     .promise-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255, 255, 255, 0.55); }
 
     /* Questions: heading on the left, clean lines on the right */
@@ -517,6 +520,10 @@
               <button type="button" class="chip" data-who="family" aria-pressed="false">For my family</button>
               <button type="button" class="chip" data-who="stylist" aria-pressed="false">I’m a stylist</button>
             </div>
+            <!-- the lawyer's notice and consent (Privacy Policy section 14; DeBee, 3 Dec 2026) -->
+            <p class="notice">We use your email only to tell you when Tatas Lustre launches. It is kept safely with Supabase, and we get a note through Resend. Ask us to remove you any time. We delete it at launch unless you choose to stay on our mailing list.</p>
+            <label class="check"><input type="checkbox" name="consent" /><span>I agree to you keeping my email to tell me when Tatas Lustre launches.</span></label>
+            <label class="check"><input type="checkbox" name="mailing" /><span>Also keep me on your mailing list for news and offers after launch (optional).</span></label>
             <button class="btn btn-cocoa" type="submit" style="margin-top: 8px">Join the waitlist</button>
             <p class="form-msg" id="form-msg" role="status"></p>
             <p class="promise-line"><span class="spark" aria-hidden="true"></span> No spam. Just one email when we launch.</p>
@@ -645,18 +652,25 @@
       e.preventDefault();
       const email = form.email.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (msg.textContent = 'That email doesn’t look right. Check it?');
+      if (!form.consent.checked) return (msg.textContent = 'Please tick the box to say we can keep your email.');
+      const mailing = form.mailing.checked;
       const button = form.querySelector('button[type=submit]');
       button.disabled = true;
       msg.textContent = '';
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+        const post = (body) => fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
           method: 'POST',
           headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ email, who }),
+          body: JSON.stringify(body),
         });
+        let res = await post({ email, who, mailing });
+        // before migration 018 runs, the table has no mailing column: join without it
+        if (res.status === 400) res = await post({ email, who });
         if (res.ok || res.status === 409) {
           msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! We’ll be in touch soon.';
           form.email.value = '';
+          form.consent.checked = false;
+          form.mailing.checked = false;
         } else msg.textContent = 'That didn’t work. Please try again.';
       } catch {
         msg.textContent = 'You seem to be offline. Please try again.';
