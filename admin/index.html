@@ -90,6 +90,10 @@
     td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { font-weight: 600; color: var(--muted); font-size: 13px; }
     td.n { text-align: right; font-weight: 600; white-space: nowrap; }
+    /* Invite on the waitlist (15 Dec 2026): small buttons in the row */
+    button.small { height: 36px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+    button.small.light { background: var(--white); border: 1px solid var(--line); }
+    .invited { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .tag { display: inline-block; background: var(--tint); color: var(--cocoa); border-radius: 8px; padding: 1px 8px; font-size: 13px; font-weight: 600; }
     .scroll { max-height: 460px; overflow: auto; }
     .empty { color: var(--muted); padding: 10px 0; }
@@ -189,7 +193,7 @@
       </div>
 
       <div data-panel="waitlist" class="hidden">
-        <div class="card"><div class="card-head"><h2>Waitlist</h2><button class="info" data-tip="People who joined the waitlist on tataslustre.com. Newest first." aria-label="What this means">i</button></div><div class="scroll"><table id="waitlist"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Waitlist</h2><button class="info" data-tip="People who joined the waitlist on tataslustre.com. Newest first. Invite gives them their own code for the web app and opens a ready email in your mail app: just press Send." aria-label="What this means">i</button></div><div class="scroll"><table id="waitlist"></table></div></div>
       </div>
 
       <p class="muted">Hair photos, chats, diaries and routines always stay private, even here.</p>
@@ -367,6 +371,45 @@
       rows('searches', ['Searched for', 'Times'], (u.searches || []).map((s) => [s.words, s.times]), [1]);
     }
 
+    // Invite: the server makes (or finds) this person's code, then their own mail app opens a ready email
+    const APP_LINK = 'https://app.tataslustre.com';
+    function inviteMail(email, code) {
+      const subject = 'Your invite to Tatas Lustre';
+      const body = [
+        'Hi gorgeous,',
+        '',
+        'You joined the Tatas Lustre waitlist, and your invite is here!',
+        '',
+        '1. Open ' + APP_LINK + ' (on iPhone, use Safari)',
+        '2. Type your invite code: ' + code,
+        '3. To keep it on your home screen: on iPhone tap Share, then Add to Home Screen. On Android tap the three dots, then Add to home screen.',
+        '',
+        'This code is just for you, so please keep it to yourself.',
+        '',
+        'Let\u2019s grow,',
+        'Tatas Lustre',
+      ].join('\n');
+      return 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    }
+    function inviteCell(email, known) {
+      const box = el('div', null, 'invited');
+      const draw = (code, uses) => {
+        const open = el('button', 'Email it', 'small');
+        open.onclick = () => { location.href = inviteMail(email, code); };
+        box.replaceChildren(el('code', code), open, el('span', uses ? 'Used' : 'Not used yet', 'tag'));
+      };
+      if (known) { draw(known.code, known.uses); return box; }
+      const btn = el('button', 'Invite', 'small');
+      btn.onclick = async () => {
+        btn.disabled = true; btn.textContent = 'Making a code\u2026';
+        const { data, error } = await sb.functions.invoke('admin', { body: { action: 'invite', email } });
+        if (error || !data?.code) { btn.disabled = false; btn.textContent = 'Try again'; return; }
+        draw(data.code, 0);
+        location.href = inviteMail(email, data.code);
+        resetIdle();
+      };
+      box.append(btn); return box;
+    }
     async function loadDash(quiet) {
       if (!quiet) show('step-wait');
       const { data, error } = await sb.functions.invoke('admin', { body: { action: 'overview' } });
@@ -393,7 +436,8 @@
       rows('who', ['Using it as', 'People'], sorted(d.who), [1]);
       rows('hair', ['Hair type', 'People'], sorted(d.hair), [1]);
       rows('feedback', ['When', 'Topic', 'Message', 'Reply to'], d.feedback.map((f) => [when(f.created_at), el('span', f.topic, 'tag'), f.message, f.reply_to]));
-      rows('waitlist', ['When', 'Email', 'For'], d.waitlist.map((w) => [when(w.created_at), w.email, w.who]));
+      const codes = {}; (data.invites || []).forEach((i) => { codes[i.email.toLowerCase()] = i; });
+      rows('waitlist', ['When', 'Email', 'For', 'Invite'], d.waitlist.map((w) => [when(w.created_at), w.email, w.who, inviteCell(w.email, codes[w.email.toLowerCase()])]));
       drawPlans(data.plans, d.accounts);
       drawUse(data.usage);
       show('step-dash'); resetIdle();
