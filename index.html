@@ -107,8 +107,10 @@
     .menu-open .menu-btn .m-open { display: none; }
     .menu-open .menu-btn .m-close { display: inline; }
     .top-inner > .btn { display: none; }
-    .menu-open header.top { background: #2A2020; z-index: 100; }
-    .menu-panel { position: relative; z-index: 100; background: #2A2020; border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 0 20px; }
+    /* the open menu covers the whole screen, so nothing shows underneath (DeBee, 15 Dec 2026) */
+    .menu-open, .menu-open body { overflow: hidden; }
+    .menu-open header.top { background: #2A2020; z-index: 100; bottom: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .menu-panel { position: relative; z-index: 100; flex: 1; overflow-y: auto; background: #2A2020; border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 0 20px; }
     .menu-panel .wrap { display: flex; flex-direction: column; }
     .menu-panel a:not(.btn) { color: var(--cream); text-decoration: none; font-weight: 600; font-size: 18px; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
     .menu-panel .btn { margin-top: 18px; width: 100%; height: 55px; background: var(--honey); color: var(--cocoa); }
@@ -258,9 +260,9 @@
 
     /* Waitlist: split screen, the family photo on one half, the form on cocoa */
     .join { padding: 0; display: grid; background: var(--night); }
-    .join-photo { position: relative; min-height: 78vw; }
+    .join-photo { position: relative; min-height: 78vw; overflow: hidden; } /* the photo never spills over the words */
     .join-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 25%; }
-    .join-panel { padding: 64px 20px 72px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+    .join-panel { padding: 64px 20px 72px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; background: var(--night); overflow: hidden; }
     .join-panel::after { content: ''; position: absolute; right: -120px; bottom: -120px; width: 360px; height: 360px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.08); outline: 1px solid rgba(255, 255, 255, 0.05); outline-offset: 50px; pointer-events: none; }
     .join-panel h2 { color: var(--white); }
     .join-panel > .reveal { width: 100%; max-width: 480px; margin: 0 auto; } /* heading, words, email, choices and button share one width */
@@ -591,9 +593,28 @@
       menuBtn.setAttribute('aria-expanded', String(open));
       menuBtn.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu');
     };
-    menuBtn.addEventListener('click', () => setMenu(menu.hidden));
-    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+    // The phone's Back button closes the open menu instead of leaving the site (DeBee, 15 Dec 2026):
+    // opening adds a step to the history, Back takes that step away.
+    const openMenu = () => { history.pushState({ menu: true }, ''); setMenu(true); };
+    const closeMenu = () => { if (history.state && history.state.menu) history.back(); else setMenu(false); };
+    addEventListener('popstate', () => { if (!menu.hidden) setMenu(false); });
+    menuBtn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+    menu.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      setMenu(false);
+      if (href.startsWith('#')) {
+        // swap the menu step for the section, so Back returns to where they were before the menu
+        e.preventDefault();
+        history.replaceState(null, '', href);
+        const target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      } else if (history.state && history.state.menu) {
+        history.replaceState(null, '');
+      }
+    });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) closeMenu(); });
 
     // Gentle glide-up as things come into view
     // Our promise: plays with the scroll on laptops
