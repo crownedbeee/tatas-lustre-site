@@ -373,10 +373,12 @@
 
     // Invite: the server makes (or finds) this person's code, then their own mail app opens a ready email
     const APP_LINK = 'https://app.tataslustre.com';
-    function inviteMail(email, code) {
+    // the greeting follows who they joined as on the waitlist (DeBee, 21 Dec 2026)
+    const GREETING = { woman: 'Hi queen,', man: 'Hi king,', family: 'Hi lovely parent,', stylist: 'Hi boss,' };
+    function inviteMail(email, code, who) {
       const subject = 'Your invite to Tatas Lustre';
       const body = [
-        'Hi gorgeous,',
+        GREETING[who] || 'Hi gorgeous,',
         '',
         'You joined the Tatas Lustre waitlist, and your invite is here!',
         '',
@@ -391,16 +393,20 @@
         'Your code works every time, so keep this email. Found it in spam? Tap Not spam so our next emails reach you.',
         'This code is just for you, so please keep it to yourself.',
         '',
+        'Please tell us what you think! Your feedback helps us make the app better for you.',
+        'In the app: open Me, tap Need help? at the bottom, then Send us a message.',
+        'Or just email us at hello@tataslustre.com',
+        '',
         'Let\u2019s grow,',
         'Tatas Lustre',
       ].join('\n');
       return 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     }
-    function inviteCell(email, known) {
+    function inviteCell(email, known, who) {
       const box = el('div', null, 'invited');
       const draw = (code, uses) => {
         const open = el('button', 'Email it', 'small');
-        open.onclick = () => { location.href = inviteMail(email, code); };
+        open.onclick = () => { location.href = inviteMail(email, code, who); };
         box.replaceChildren(el('code', code), open, el('span', uses ? 'Used' : 'Not used yet', 'tag'));
       };
       if (known) { draw(known.code, known.uses); return box; }
@@ -410,7 +416,7 @@
         const { data, error } = await sb.functions.invoke('admin', { body: { action: 'invite', email } });
         if (error || !data?.code) { btn.disabled = false; btn.textContent = 'Try again'; return; }
         draw(data.code, 0);
-        location.href = inviteMail(email, data.code);
+        location.href = inviteMail(email, data.code, who);
         resetIdle();
       };
       box.append(btn); return box;
@@ -442,7 +448,7 @@
       rows('hair', ['Hair type', 'People'], sorted(d.hair), [1]);
       rows('feedback', ['When', 'Topic', 'Message', 'Reply to'], d.feedback.map((f) => [when(f.created_at), el('span', f.topic, 'tag'), f.message, f.reply_to]));
       const codes = {}; (data.invites || []).forEach((i) => { codes[i.email.toLowerCase()] = i; });
-      rows('waitlist', ['When', 'Email', 'For', 'Invite'], d.waitlist.map((w) => [when(w.created_at), w.email, w.who, inviteCell(w.email, codes[w.email.toLowerCase()])]));
+      rows('waitlist', ['When', 'Email', 'For', 'Invite'], d.waitlist.map((w) => [when(w.created_at), w.email, w.who, inviteCell(w.email, codes[w.email.toLowerCase()], w.who)]));
       drawPlans(data.plans, d.accounts);
       drawUse(data.usage);
       show('step-dash'); resetIdle();

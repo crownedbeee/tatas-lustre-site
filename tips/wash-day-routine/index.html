@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/tips/tips.css?v=51dc5c4b" />
+  <link rel="stylesheet" href="/tips/tips.css?v=5296c321" />
   <script>(function(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(m===11||(m===0&&n<=6))document.documentElement.classList.add("xmas")})()</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Natural Hair Wash Day Routine: 9 Gentle Steps","description":"A calm wash day routine for natural hair: pre-poo, cleanse, deep condition, detangle, moisturise and style. How long it takes and how often to do it.","image":"https://tataslustre.com/images/tip-wash.jpg","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"publisher":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"mainEntityOfPage":"https://tataslustre.com/tips/wash-day-routine/","inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tataslustre.com/"},{"@type":"ListItem","position":2,"name":"Hair tips","item":"https://tataslustre.com/tips/"},{"@type":"ListItem","position":3,"name":"A gentle wash day routine, step by step","item":"https://tataslustre.com/tips/wash-day-routine/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should wash day take for natural hair?","acceptedAnswer":{"@type":"Answer","text":"About 2 to 3 hours for most people, including deep conditioning, detangling and styling. Thick or long hair can take longer."}},{"@type":"Question","name":"Should I shampoo my whole head?","acceptedAnswer":{"@type":"Answer","text":"Focus the shampoo on your scalp, where oil and build-up collect. The lather that rinses down cleans your lengths enough."}},{"@type":"Question","name":"Can I skip the deep conditioner?","acceptedAnswer":{"@type":"Answer","text":"You can on a busy week, but deep conditioning every wash day keeps natural hair soft and strong, and helps prevent breakage."}}]}]}</script>
 </head>
@@ -114,9 +114,10 @@
             <input class="field" id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
             <span class="label" style="margin-top: 6px">I’m joining</span>
             <div class="chips" role="group" aria-label="I’m joining">
-              <button type="button" class="chip" data-who="me" aria-pressed="true">For my hair</button>
-              <button type="button" class="chip" data-who="family" aria-pressed="false">For my family</button>
-              <button type="button" class="chip" data-who="stylist" aria-pressed="false">I’m a stylist</button>
+              <button type="button" class="chip" data-who="woman" aria-pressed="false">As a woman</button>
+              <button type="button" class="chip" data-who="man" aria-pressed="false">As a man</button>
+              <button type="button" class="chip" data-who="family" aria-pressed="false">For my children</button>
+              <button type="button" class="chip" data-who="stylist" aria-pressed="false">As a stylist</button>
             </div>
             <!-- the lawyer's notice and consent (Privacy Policy section 14; DeBee, 3 Dec 2026) -->
             <p class="notice">Only to tell you when we launch. Kept safely, and deleted at launch unless you stay on our list. Ask us to remove it any time.</p>
@@ -156,7 +157,7 @@
     const SUPABASE_KEY = 'sb_publishable_yNkEAZVBzcoXuZ_-kmV3uA_E3A6GWid';
     const form = document.getElementById('waitlist');
     const msg = document.getElementById('form-msg');
-    let who = 'me';
+    let who = ''; // they must pick, so the invite email greets them right (DeBee, 21 Dec 2026)
     form.querySelectorAll('.chip').forEach((chip) =>
       chip.addEventListener('click', () => {
         who = chip.dataset.who;
@@ -167,6 +168,7 @@
       e.preventDefault();
       const email = form.email.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (msg.textContent = 'That email doesn’t look right. Check it?');
+      if (!who) return (msg.textContent = 'Please pick who you’re joining as.');
       if (!form.consent.checked) return (msg.textContent = 'Please tick the box to say we can keep your email.');
       const mailing = form.mailing.checked;
       const button = form.querySelector('button[type=submit]');
@@ -181,6 +183,11 @@
         let res = await post({ email, who, mailing });
         // before migration 018 runs, the table has no mailing column: join without it
         if (res.status === 400) res = await post({ email, who });
+        // before migration 024 runs, woman and man are not allowed yet: join as 'me'
+        if (res.status === 400 && (who === 'woman' || who === 'man')) {
+          res = await post({ email, who: 'me', mailing });
+          if (res.status === 400) res = await post({ email, who: 'me' });
+        }
         if (res.ok || res.status === 409) {
           msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! We’ll be in touch soon.';
           form.email.value = '';

@@ -69,7 +69,7 @@ form.waitlist { display: grid; gap: 14px; width: 100%; position: relative; z-ind
 .field { height: 58px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); padding: 0 18px; font: 500 17px 'Plus Jakarta Sans', sans-serif; color: var(--white); width: 100%; transition: border-color .2s, background .2s; }
 .field::placeholder { color: rgba(255, 255, 255, 0.45); }
 .field:focus { outline: none; border-color: var(--sand); background: rgba(255, 255, 255, 0.1); }
-.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .chip { min-height: 52px; padding: 8px 10px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; font: 600 14px/1.25 'Plus Jakarta Sans', sans-serif; color: rgba(255, 255, 255, 0.8); cursor: pointer; transition: all .2s; }
 .chip[aria-pressed="true"] { background: var(--cream); border-color: var(--white); color: var(--cocoa); }
 .join-panel .notice { font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.55); margin-top: 2px; }
