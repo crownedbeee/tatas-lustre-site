@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 180">
+  <!-- Christmas cap for the TL logo (DeBee, 21 Dec 2026): classic red with white trim -->
+  <path d="M26 140 C32 86 68 36 120 28 C162 22 200 48 212 92 C216 108 214 122 210 132 C202 110 186 96 164 92 C152 110 152 128 164 142 Z" fill="#C8102E"/>
+  <path d="M120 28 C162 22 200 48 212 92 C216 108 214 122 210 132 C202 110 186 96 164 92 C160 64 144 40 120 28 Z" fill="#9E0B22"/>
+  <path d="M56 136 C64 92 90 58 126 46" stroke="#E4344F" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <g fill="#FFFFFF">
+    <rect x="12" y="130" width="164" height="34" rx="17"/>
+    <circle cx="26" cy="147" r="17"/><circle cx="54" cy="144" r="18"/><circle cx="84" cy="146" r="18"/>
+    <circle cx="114" cy="144" r="18"/><circle cx="142" cy="146" r="18"/><circle cx="162" cy="147" r="17"/>
+    <circle cx="212" cy="146" r="19"/><circle cx="200" cy="138" r="10"/><circle cx="224" cy="138" r="10"/><circle cx="214" cy="160" r="10"/>
+  </g>
+  <g fill="#EDE6DC">
+    <rect x="16" y="154" width="156" height="10" rx="5"/>
+    <circle cx="218" cy="154" r="8"/>
+  </g>
+</svg>

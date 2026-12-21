@@ -117,3 +117,9 @@ footer .wrap { position: relative; }
   .top-inner { justify-content: space-between; }
 }
 @media (min-width: 900px) { .menu-panel { display: none !important; } }
+
+/* Christmas cap on the logo (DeBee, 21 Dec 2026): shown 1 Dec to 6 Jan only */
+.xmas-wrap { position: relative; display: inline-block; line-height: 0; }
+.xmas-hat { display: none; position: absolute; pointer-events: none; transform-origin: 40% 91%; transform: rotate(-35deg); }
+.xmas .xmas-hat { display: block; }
+.xmas-full .xmas-hat { width: 40%; left: 17%; top: -16.5%; }
