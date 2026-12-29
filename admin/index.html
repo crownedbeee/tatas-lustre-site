@@ -375,10 +375,14 @@
     const APP_LINK = 'https://app.tataslustre.com';
     // the greeting follows who they joined as on the waitlist (DeBee, 21 Dec 2026)
     const GREETING = { woman: 'Hi queen,', man: 'Hi king,', family: 'Hi lovely parent,', stylist: 'Hi boss,' };
+    // people can pick more than one ('woman,family'): greet them by the first that fits, in this order
+    const greeting = (who) => GREETING[['stylist', 'woman', 'man', 'family'].find((k) => String(who).split(',').includes(k))] || 'Hi gorgeous,';
+    const FOR = { me: 'Me', woman: 'Woman', man: 'Man', family: 'Children', stylist: 'Stylist' };
+    const forWho = (who) => String(who).split(',').map((k) => FOR[k] || k).join(' + ');
     function inviteMail(email, code, who) {
       const subject = 'Your invite to Tatas Lustre';
       const body = [
-        GREETING[who] || 'Hi gorgeous,',
+        greeting(who),
         '',
         'You joined the Tatas Lustre waitlist, and your invite is here!',
         '',
@@ -448,7 +452,7 @@
       rows('hair', ['Hair type', 'People'], sorted(d.hair), [1]);
       rows('feedback', ['When', 'Topic', 'Message', 'Reply to'], d.feedback.map((f) => [when(f.created_at), el('span', f.topic, 'tag'), f.message, f.reply_to]));
       const codes = {}; (data.invites || []).forEach((i) => { codes[i.email.toLowerCase()] = i; });
-      rows('waitlist', ['When', 'Email', 'For', 'Invite'], d.waitlist.map((w) => [when(w.created_at), w.email, w.who, inviteCell(w.email, codes[w.email.toLowerCase()], w.who)]));
+      rows('waitlist', ['When', 'Email', 'For', 'Invite'], d.waitlist.map((w) => [when(w.created_at), w.email, forWho(w.who), inviteCell(w.email, codes[w.email.toLowerCase()], w.who)]));
       drawPlans(data.plans, d.accounts);
       drawUse(data.usage);
       show('step-dash'); resetIdle();

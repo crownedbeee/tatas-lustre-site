@@ -262,13 +262,14 @@
     .join { padding: 0; display: grid; background: var(--night); }
     .join-photo { position: relative; min-height: 78vw; overflow: hidden; } /* the photo never spills over the words */
     .join-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 25%; }
-    .join-panel { padding: 64px 20px 72px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; background: var(--night); overflow: hidden; }
+    .join-panel { padding: 64px 20px 72px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; background: var(--night); overflow: hidden; overflow: clip; } /* clip: the panel never slides under the photo when the page jumps to the form */
     .join-panel::after { content: ''; position: absolute; right: -120px; bottom: -120px; width: 360px; height: 360px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.08); outline: 1px solid rgba(255, 255, 255, 0.05); outline-offset: 50px; pointer-events: none; }
     .join-panel h2 { color: var(--white); }
     .join-panel > .reveal { width: 100%; max-width: 480px; margin: 0 auto; } /* heading, words, email, choices and button share one width */
     .join-panel p.lead { color: rgba(255, 255, 255, 0.72); font-size: 18px; margin: 16px 0 30px; }
     form.waitlist { display: grid; gap: 14px; width: 100%; position: relative; z-index: 1; }
     .label { font-size: 14px; font-weight: 700; color: var(--sand); }
+    .label-hint { font-weight: 500; color: rgba(255, 255, 255, 0.55); }
     .field { height: 58px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); padding: 0 18px; font: 500 17px 'Plus Jakarta Sans', sans-serif; color: var(--white); width: 100%; transition: border-color .2s, background .2s; }
     .field::placeholder { color: rgba(255, 255, 255, 0.45); }
     .field:focus { outline: none; border-color: var(--sand); background: rgba(255, 255, 255, 0.1); }
@@ -516,8 +517,8 @@
           <form class="waitlist" id="waitlist" novalidate>
             <label class="label" for="email">Your email</label>
             <input class="field" id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
-            <span class="label" style="margin-top: 6px">I’m joining</span>
-            <div class="chips" role="group" aria-label="I’m joining">
+            <span class="label" style="margin-top: 6px">I’m joining <span class="label-hint">(pick all that fit)</span></span>
+            <div class="chips" role="group" aria-label="I’m joining, pick all that fit">
               <button type="button" class="chip" data-who="woman" aria-pressed="false">As a woman</button>
               <button type="button" class="chip" data-who="man" aria-pressed="false">As a man</button>
               <button type="button" class="chip" data-who="family" aria-pressed="false">For my children</button>
@@ -663,18 +664,24 @@
     const SUPABASE_KEY = 'sb_publishable_yNkEAZVBzcoXuZ_-kmV3uA_E3A6GWid';
     const form = document.getElementById('waitlist');
     const msg = document.getElementById('form-msg');
-    let who = ''; // they must pick, so the invite email greets them right (DeBee, 21 Dec 2026)
-    form.querySelectorAll('.chip').forEach((chip) =>
+    // they must pick, so the invite email greets them right (DeBee, 21 Dec 2026), and can pick more than one,
+    // like As a woman and For my children (29 Dec 2026). Only woman and man swap with each other.
+    const chips = [...form.querySelectorAll('.chip')];
+    const SWAP = { woman: 'man', man: 'woman' };
+    chips.forEach((chip) =>
       chip.addEventListener('click', () => {
-        who = chip.dataset.who;
-        form.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        const on = chip.getAttribute('aria-pressed') !== 'true';
+        chip.setAttribute('aria-pressed', String(on));
+        const other = on && chips.find((c) => c.dataset.who === SWAP[chip.dataset.who]);
+        if (other) other.setAttribute('aria-pressed', 'false');
       }),
     );
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = form.email.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (msg.textContent = 'That email doesn’t look right. Check it?');
-      if (!who) return (msg.textContent = 'Please pick who you’re joining as.');
+      const picked = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.who);
+      if (!picked.length) return (msg.textContent = 'Please pick who you’re joining as.');
       if (!form.consent.checked) return (msg.textContent = 'Please tick the box to say we can keep your email.');
       const mailing = form.mailing.checked;
       const button = form.querySelector('button[type=submit]');
@@ -686,14 +693,10 @@
           headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify(body),
         });
-        let res = await post({ email, who, mailing });
-        // before migration 018 runs, the table has no mailing column: join without it
-        if (res.status === 400) res = await post({ email, who });
-        // before migration 024 runs, woman and man are not allowed yet: join as 'me'
-        if (res.status === 400 && (who === 'woman' || who === 'man')) {
-          res = await post({ email, who: 'me', mailing });
-          if (res.status === 400) res = await post({ email, who: 'me' });
-        }
+        let res = await post({ email, who: picked.join(','), mailing });
+        // before migration 025 runs, the table takes one answer only: never lose the sign-up over it
+        if (res.status === 400) res = await post({ email, who: picked[0], mailing });
+        if (res.status === 400) res = await post({ email, who: 'me', mailing });
         if (res.ok || res.status === 409) {
           msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! We’ll be in touch soon.';
           form.email.value = '';
