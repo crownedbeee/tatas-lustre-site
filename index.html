@@ -336,7 +336,8 @@
     /* The opening: cocoa, her gold TL fades and grows in, then the screen softly lifts away */
     #intro { display: none; }
     .intro #intro { display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; background: var(--night); transition: opacity .6s ease, visibility .6s; }
-    .intro #intro img { width: 84px; height: auto; opacity: 0; transform: scale(.88); animation: introLogo .9s cubic-bezier(.2, .8, .2, 1) forwards; }
+    .intro #intro img:not(.xmas-lights) { width: 84px; height: auto; }
+    .intro #intro .xmas-wrap { opacity: 0; transform: scale(.88); animation: introLogo .9s cubic-bezier(.2, .8, .2, 1) forwards; }
     @keyframes introLogo { to { opacity: 1; transform: none; } }
     .intro.lifted #intro { opacity: 0; visibility: hidden; }
     /* then the hero arrives in order: heading, title, words, buttons, the three points, the photo */
@@ -405,13 +406,21 @@
       .foot-top { grid-template-columns: 1.2fr 1fr; }
       .foot-cols { grid-template-columns: repeat(3, 1fr); }
     }
+
+    /* Christmas lights on the logo (DeBee, 29 Dec 2026): shown 1 Dec to 6 Jan only (the script in the head adds .xmas) */
+    .xmas-wrap { position: relative; display: inline-block; line-height: 0; }
+    .xmas-lights { display: none; position: absolute; pointer-events: none; max-width: none; height: auto !important; }
+    .xmas .xmas-lights { display: block; }
+    .xmas-full .xmas-lights { width: 69.44%; left: 15.69%; top: -5.73%; }
+    .xmas-mark .xmas-lights { width: 86.36%; left: 6.99%; top: 6.82%; }
   </style>
+  <script>(function(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(m===11||(m===0&&n<=6))document.documentElement.classList.add("xmas")})()</script>
 </head>
 <body>
-  <div id="intro" aria-hidden="true"><img src="images/logo-mark.png" alt="" /></div>
+  <div id="intro" aria-hidden="true"><span class="xmas-wrap xmas-mark"><img src="images/logo-mark.png" alt="" /><img class="xmas-lights" src="images/logo-lights.png" alt="" /></span></div>
   <header class="top" id="top">
     <div class="wrap top-inner">
-      <a class="brand" href="#" aria-label="Tatas Lustre"><img class="brand-logo" src="images/logo-full.png" alt="Tatas Lustre" width="54" height="58" /></a>
+      <a class="brand" href="#" aria-label="Tatas Lustre"><span class="xmas-wrap xmas-full"><img class="brand-logo" src="images/logo-full.png" alt="Tatas Lustre" width="54" height="58" /><img class="xmas-lights" src="images/logo-lights.png" alt="" /></span></a>
       <nav class="links" aria-label="Main">
         <a href="#promise">Our promise</a>
         <a href="#crowns">For everyone</a>
@@ -561,7 +570,7 @@
     <div class="wrap">
       <div class="foot-top">
         <div class="foot-brand">
-          <img class="foot-logo" src="images/logo-full.png" alt="Tatas Lustre" width="130" />
+          <span class="xmas-wrap xmas-full"><img class="foot-logo" src="images/logo-full.png" alt="Tatas Lustre" width="130" /><img class="xmas-lights" src="images/logo-lights.png" alt="" /></span>
           <p class="tag">The Nub Of <span>Hair Radiance</span></p>
         </div>
         <div class="foot-cols">

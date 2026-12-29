@@ -117,3 +117,9 @@ footer .wrap { position: relative; }
   .top-inner { justify-content: space-between; }
 }
 @media (min-width: 900px) { .menu-panel { display: none !important; } }
+
+/* Christmas lights on the logo (DeBee, 29 Dec 2026): shown 1 Dec to 6 Jan only (the script in the head adds .xmas) */
+.xmas-wrap { position: relative; display: inline-block; line-height: 0; }
+.xmas-lights { display: none; position: absolute; pointer-events: none; max-width: none; height: auto !important; }
+.xmas .xmas-lights { display: block; }
+.xmas-full .xmas-lights { width: 69.44%; left: 15.69%; top: -5.73%; }
