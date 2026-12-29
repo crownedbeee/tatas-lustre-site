@@ -259,12 +259,12 @@
     .stylists p { font-size: 18px; margin-top: 16px; color: rgba(255, 255, 255, 0.82); }
 
     /* Waitlist: split screen, the family photo on one half, the form on cocoa */
-    .join { padding: 0; display: grid; background: var(--night); }
+    .join { scroll-margin-top: 88px; padding: 0; display: grid; background: var(--night); }
     .join-photo { position: relative; min-height: 78vw; overflow: hidden; } /* the photo never spills over the words */
     .join-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 25%; }
-    .join-panel { padding: 64px 20px 72px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; background: var(--night); overflow: hidden; overflow: clip; } /* clip: the panel never slides under the photo when the page jumps to the form */
+    .join-panel { padding: 88px 20px 80px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; background: var(--night); overflow: hidden; overflow: clip; } /* clip: the panel never slides under the photo when the page jumps to the form */
     .join-panel::after { content: ''; position: absolute; right: -120px; bottom: -120px; width: 360px; height: 360px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.08); outline: 1px solid rgba(255, 255, 255, 0.05); outline-offset: 50px; pointer-events: none; }
-    .join-panel h2 { color: var(--white); }
+    .join-panel h2 { color: var(--white); margin-top: 26px; } /* room above the heading (DeBee, 29 Dec 2026) */
     .join-panel > .reveal { width: 100%; max-width: 480px; margin: 0 auto; } /* heading, words, email, choices and button share one width */
     .join-panel p.lead { color: rgba(255, 255, 255, 0.72); font-size: 18px; margin: 16px 0 30px; }
     form.waitlist { display: grid; gap: 14px; width: 100%; position: relative; z-index: 1; }
@@ -273,15 +273,28 @@
     .field { height: 58px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); padding: 0 18px; font: 500 17px 'Plus Jakarta Sans', sans-serif; color: var(--white); width: 100%; transition: border-color .2s, background .2s; }
     .field::placeholder { color: rgba(255, 255, 255, 0.45); }
     .field:focus { outline: none; border-color: var(--sand); background: rgba(255, 255, 255, 0.1); }
-    .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .chip { min-height: 52px; padding: 8px 10px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; font: 600 14px/1.25 'Plus Jakarta Sans', sans-serif; color: rgba(255, 255, 255, 0.8); cursor: pointer; transition: all .2s; }
-    .chip[aria-pressed="true"] { background: var(--cream); border-color: var(--white); color: var(--cocoa); }
+    /* "I'm joining": one box like the email box; tapping it opens a list to tick (DeBee, 29 Dec 2026) */
+    .pick { position: relative; }
+    .pick-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; }
+    .pick-btn[aria-expanded="true"] { outline: none; border-color: var(--sand); background: rgba(255, 255, 255, 0.1); }
+    .pick-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick-text.empty { color: rgba(255, 255, 255, 0.45); }
+    .pick-btn svg { flex: none; transition: transform .2s; }
+    .pick-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .pick-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; padding: 6px; border-radius: 8px; background: var(--cream); border: 1px solid var(--sand); }
+    .pick-list[hidden] { display: none; }
+    .pick-list label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 5px; font-size: 16px; font-weight: 600; color: var(--cocoa); cursor: pointer; }
+    .pick-list label:hover { background: rgba(58, 35, 24, 0.04); }
+    /* only the tick is brown, no filled boxes or rows (DeBee, 29 Dec 2026) */
+    .pick-list input { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border-radius: 6px; border: 1.5px solid var(--sand); background: var(--white) center / 14px no-repeat; cursor: pointer; }
+    .pick-list input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%233A2318' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7.5l3.4 3.4L12 3.6'/%3E%3C/svg%3E"); }
+    .pick-list input:focus-visible { outline: 2px solid var(--cocoa); outline-offset: 2px; }
     .join-panel .btn-cocoa { background: var(--honey); color: var(--cocoa); height: 58px; width: 100%; }
     .form-msg { min-height: 24px; font-weight: 700; color: var(--sand); }
+    .form-msg:empty { min-height: 0; margin-top: -14px; } /* no gap under the button until there is something to say */
     .notice { font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.55); margin-top: 2px; }
     .check { display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, 0.8); cursor: pointer; }
     .check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--honey); cursor: pointer; }
-    .promise-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255, 255, 255, 0.55); }
 
     /* Questions: heading on the left, clean lines on the right */
     .faq { background: var(--beige); }
@@ -526,20 +539,22 @@
           <form class="waitlist" id="waitlist" novalidate>
             <label class="label" for="email">Your email</label>
             <input class="field" id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
-            <span class="label" style="margin-top: 6px">I’m joining <span class="label-hint">(pick all that fit)</span></span>
-            <div class="chips" role="group" aria-label="I’m joining, pick all that fit">
-              <button type="button" class="chip" data-who="woman" aria-pressed="false">As a woman</button>
-              <button type="button" class="chip" data-who="man" aria-pressed="false">As a man</button>
-              <button type="button" class="chip" data-who="family" aria-pressed="false">For my children</button>
-              <button type="button" class="chip" data-who="stylist" aria-pressed="false">As a stylist</button>
+            <span class="label" id="pick-label" style="margin-top: 6px">I’m joining as <span class="label-hint">(pick all that fit)</span></span>
+            <div class="pick" id="pick">
+              <button type="button" class="field pick-btn" id="pick-btn" aria-expanded="false" aria-controls="pick-list" aria-labelledby="pick-label pick-text"><span class="pick-text empty" id="pick-text">Choose</span><svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true"><path d="M1 1.5l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              <div class="pick-list" id="pick-list" role="group" aria-labelledby="pick-label" hidden>
+                <label><input type="checkbox" value="woman" data-short="a woman" /><span>A woman</span></label>
+                <label><input type="checkbox" value="man" data-short="a man" /><span>A man</span></label>
+                <label><input type="checkbox" value="family" data-short="a parent" /><span>A parent, for my children</span></label>
+                <label><input type="checkbox" value="stylist" data-short="a stylist" /><span>A stylist</span></label>
+              </div>
             </div>
             <!-- the lawyer's notice and consent (Privacy Policy section 14; DeBee, 3 Dec 2026) -->
-            <p class="notice">Only to tell you when we launch. Kept safely, and deleted at launch unless you stay on our list. Ask us to remove it any time.</p>
+            <p class="notice">Only to invite you to try the app early and to tell you when we launch. Kept safely, and deleted at launch unless you stay on our list. Ask us to remove it any time.</p>
             <label class="check"><input type="checkbox" name="consent" /><span>I agree to you keeping my email for this</span></label>
             <label class="check"><input type="checkbox" name="mailing" /><span>Keep me on your mailing list after launch (optional)</span></label>
             <button class="btn btn-cocoa" type="submit" style="margin-top: 8px">Join the waitlist</button>
             <p class="form-msg" id="form-msg" role="status"></p>
-            <p class="promise-line"><span class="spark" aria-hidden="true"></span> No spam. Just one email when we launch.</p>
           </form>
         </div>
       </div>
@@ -675,21 +690,33 @@
     const msg = document.getElementById('form-msg');
     // they must pick, so the invite email greets them right (DeBee, 21 Dec 2026), and can pick more than one,
     // like As a woman and For my children (29 Dec 2026). Only woman and man swap with each other.
-    const chips = [...form.querySelectorAll('.chip')];
+    const pickBtn = document.getElementById('pick-btn');
+    const pickList = document.getElementById('pick-list');
+    const pickText = document.getElementById('pick-text');
+    const picks = [...pickList.querySelectorAll('input')];
     const SWAP = { woman: 'man', man: 'woman' };
-    chips.forEach((chip) =>
-      chip.addEventListener('click', () => {
-        const on = chip.getAttribute('aria-pressed') !== 'true';
-        chip.setAttribute('aria-pressed', String(on));
-        const other = on && chips.find((c) => c.dataset.who === SWAP[chip.dataset.who]);
-        if (other) other.setAttribute('aria-pressed', 'false');
+    const openPicks = (open) => {
+      pickList.hidden = !open;
+      pickBtn.setAttribute('aria-expanded', String(open));
+    };
+    pickBtn.addEventListener('click', () => openPicks(pickList.hidden));
+    document.addEventListener('click', (e) => { if (!e.target.closest('#pick')) openPicks(false); });
+    form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pickList.hidden) { openPicks(false); pickBtn.focus(); } });
+    pickList.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.closest('#pick')) openPicks(false); });
+    picks.forEach((box) =>
+      box.addEventListener('change', () => {
+        const other = box.checked && picks.find((p) => p.value === SWAP[box.value]);
+        if (other) other.checked = false;
+        const words = picks.filter((p) => p.checked).map((p) => p.dataset.short);
+        pickText.textContent = words.length ? words.join(', ').replace(/^a/, 'A') : 'Choose';
+        pickText.classList.toggle('empty', !words.length);
       }),
     );
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = form.email.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (msg.textContent = 'That email doesn’t look right. Check it?');
-      const picked = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.who);
+      const picked = picks.filter((p) => p.checked).map((p) => p.value);
       if (!picked.length) return (msg.textContent = 'Please pick who you’re joining as.');
       if (!form.consent.checked) return (msg.textContent = 'Please tick the box to say we can keep your email.');
       const mailing = form.mailing.checked;

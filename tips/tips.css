@@ -59,25 +59,39 @@ h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; letter-spacing: -0.03e
 .join { padding: 0; display: grid; background: var(--night); }
 .join-photo { position: relative; min-height: 78vw; }
 .join-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 25%; }
-.join-panel { padding: 64px 20px 72px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+.join-panel { padding: 88px 20px 80px; color: var(--white); display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
 .join-panel::after { content: ''; position: absolute; right: -120px; bottom: -120px; width: 360px; height: 360px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.08); outline: 1px solid rgba(255, 255, 255, 0.05); outline-offset: 50px; pointer-events: none; }
-.join-panel h2 { color: var(--white); }
+.join-panel h2 { color: var(--white); margin-top: 26px; } /* room above the heading (DeBee, 29 Dec 2026) */
 .join-panel > .reveal { width: 100%; max-width: 480px; margin: 0 auto; } /* heading, words, email, choices and button share one width */
 .join-panel p.lead { color: rgba(255, 255, 255, 0.72); font-size: 18px; margin: 16px 0 30px; }
 form.waitlist { display: grid; gap: 14px; width: 100%; position: relative; z-index: 1; }
 .label { font-size: 14px; font-weight: 700; color: var(--sand); }
+.label-hint { font-weight: 500; color: rgba(255, 255, 255, 0.55); }
 .field { height: 58px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); padding: 0 18px; font: 500 17px 'Plus Jakarta Sans', sans-serif; color: var(--white); width: 100%; transition: border-color .2s, background .2s; }
 .field::placeholder { color: rgba(255, 255, 255, 0.45); }
 .field:focus { outline: none; border-color: var(--sand); background: rgba(255, 255, 255, 0.1); }
-.chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.chip { min-height: 52px; padding: 8px 10px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; font: 600 14px/1.25 'Plus Jakarta Sans', sans-serif; color: rgba(255, 255, 255, 0.8); cursor: pointer; transition: all .2s; }
-.chip[aria-pressed="true"] { background: var(--cream); border-color: var(--white); color: var(--cocoa); }
+/* "I'm joining": one box like the email box; tapping it opens a list to tick (DeBee, 29 Dec 2026) */
+.pick { position: relative; }
+.pick-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; }
+.pick-btn[aria-expanded="true"] { outline: none; border-color: var(--sand); background: rgba(255, 255, 255, 0.1); }
+.pick-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-text.empty { color: rgba(255, 255, 255, 0.45); }
+.pick-btn svg { flex: none; transition: transform .2s; }
+.pick-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pick-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; padding: 6px; border-radius: 8px; background: var(--cream); border: 1px solid var(--sand); }
+.pick-list[hidden] { display: none; }
+.pick-list label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 5px; font-size: 16px; font-weight: 600; color: var(--cocoa); cursor: pointer; }
+.pick-list label:hover { background: rgba(58, 35, 24, 0.04); }
+/* only the tick is brown, no filled boxes or rows (DeBee, 29 Dec 2026) */
+.pick-list input { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border-radius: 6px; border: 1.5px solid var(--sand); background: var(--white) center / 14px no-repeat; cursor: pointer; }
+.pick-list input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%233A2318' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7.5l3.4 3.4L12 3.6'/%3E%3C/svg%3E"); }
+.pick-list input:focus-visible { outline: 2px solid var(--cocoa); outline-offset: 2px; }
 .join-panel .notice { font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.55); margin-top: 2px; }
 .join-panel .check { display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, 0.8); cursor: pointer; }
 .join-panel .check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--honey); cursor: pointer; }
 .join-panel .btn-cocoa { background: var(--honey); color: var(--cocoa); height: 58px; width: 100%; }
 .form-msg { min-height: 24px; font-weight: 700; color: var(--sand); }
-.promise-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255, 255, 255, 0.55); }
+.form-msg:empty { min-height: 0; margin-top: -14px; } /* no gap under the button until there is something to say */
 @media (max-width: 899px) { .join-panel p.lead { font-size: 16px; } }
 @media (min-width: 900px) { .join { grid-template-columns: 1fr 1fr; min-height: 92vh; } .join-photo { min-height: 0; } .join-panel { padding: 96px clamp(40px, 6vw, 96px); } }
 

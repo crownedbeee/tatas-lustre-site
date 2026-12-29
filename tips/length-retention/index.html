@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/tips/tips.css?v=4be2eca4" />
+  <link rel="stylesheet" href="/tips/tips.css?v=6d7f5cf5" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Retain Length on Natural Hair: 7 Gentle Habits","description":"Natural hair grows about half an inch a month. If yours never seems longer, it is breaking as fast as it grows. Seven gentle habits to keep your length.","image":"https://tataslustre.com/images/growth.webp","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"publisher":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"mainEntityOfPage":"https://tataslustre.com/tips/length-retention/","inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tataslustre.com/"},{"@type":"ListItem","position":2,"name":"Hair tips","item":"https://tataslustre.com/tips/"},{"@type":"ListItem","position":3,"name":"How to keep the length you grow","item":"https://tataslustre.com/tips/length-retention/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How fast does natural hair grow?","acceptedAnswer":{"@type":"Answer","text":"For most people, about half an inch (1.25 cm) a month, or about 6 inches (15 cm) a year. Genes, health, food and stress all play a part."}},{"@type":"Question","name":"Do protective styles make hair grow faster?","acceptedAnswer":{"@type":"Answer","text":"No style makes hair grow faster. Protective styles help you keep length because your ends are tucked away and handled less, as long as they are not too tight."}},{"@type":"Question","name":"Do I need to trim my hair to grow it?","acceptedAnswer":{"@type":"Answer","text":"Trimming does not speed up growth. It removes split ends before they travel up the strand and cause more breakage, so you keep more length over time."}}]}]}</script>
   <script>(function(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(m===11||(m===0&&n<=6))document.documentElement.classList.add("xmas")})()</script>
 </head>
@@ -134,20 +134,22 @@
           <form class="waitlist" id="waitlist" novalidate>
             <label class="label" for="email">Your email</label>
             <input class="field" id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
-            <span class="label" style="margin-top: 6px">I’m joining <span class="label-hint">(pick all that fit)</span></span>
-            <div class="chips" role="group" aria-label="I’m joining, pick all that fit">
-              <button type="button" class="chip" data-who="woman" aria-pressed="false">As a woman</button>
-              <button type="button" class="chip" data-who="man" aria-pressed="false">As a man</button>
-              <button type="button" class="chip" data-who="family" aria-pressed="false">For my children</button>
-              <button type="button" class="chip" data-who="stylist" aria-pressed="false">As a stylist</button>
+            <span class="label" id="pick-label" style="margin-top: 6px">I’m joining as <span class="label-hint">(pick all that fit)</span></span>
+            <div class="pick" id="pick">
+              <button type="button" class="field pick-btn" id="pick-btn" aria-expanded="false" aria-controls="pick-list" aria-labelledby="pick-label pick-text"><span class="pick-text empty" id="pick-text">Choose</span><svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true"><path d="M1 1.5l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              <div class="pick-list" id="pick-list" role="group" aria-labelledby="pick-label" hidden>
+                <label><input type="checkbox" value="woman" data-short="a woman" /><span>A woman</span></label>
+                <label><input type="checkbox" value="man" data-short="a man" /><span>A man</span></label>
+                <label><input type="checkbox" value="family" data-short="a parent" /><span>A parent, for my children</span></label>
+                <label><input type="checkbox" value="stylist" data-short="a stylist" /><span>A stylist</span></label>
+              </div>
             </div>
             <!-- the lawyer's notice and consent (Privacy Policy section 14; DeBee, 3 Dec 2026) -->
-            <p class="notice">Only to tell you when we launch. Kept safely, and deleted at launch unless you stay on our list. Ask us to remove it any time.</p>
+            <p class="notice">Only to invite you to try the app early and to tell you when we launch. Kept safely, and deleted at launch unless you stay on our list. Ask us to remove it any time.</p>
             <label class="check"><input type="checkbox" name="consent" /><span>I agree to you keeping my email for this</span></label>
             <label class="check"><input type="checkbox" name="mailing" /><span>Keep me on your mailing list after launch (optional)</span></label>
             <button class="btn btn-cocoa" type="submit" style="margin-top: 8px">Join the waitlist</button>
             <p class="form-msg" id="form-msg" role="status"></p>
-            <p class="promise-line"><span class="spark" aria-hidden="true"></span> No spam. Just one email when we launch.</p>
           </form>
         </div>
       </div>
@@ -181,21 +183,33 @@
     const msg = document.getElementById('form-msg');
     // they must pick, so the invite email greets them right (DeBee, 21 Dec 2026), and can pick more than one,
     // like As a woman and For my children (29 Dec 2026). Only woman and man swap with each other.
-    const chips = [...form.querySelectorAll('.chip')];
+    const pickBtn = document.getElementById('pick-btn');
+    const pickList = document.getElementById('pick-list');
+    const pickText = document.getElementById('pick-text');
+    const picks = [...pickList.querySelectorAll('input')];
     const SWAP = { woman: 'man', man: 'woman' };
-    chips.forEach((chip) =>
-      chip.addEventListener('click', () => {
-        const on = chip.getAttribute('aria-pressed') !== 'true';
-        chip.setAttribute('aria-pressed', String(on));
-        const other = on && chips.find((c) => c.dataset.who === SWAP[chip.dataset.who]);
-        if (other) other.setAttribute('aria-pressed', 'false');
+    const openPicks = (open) => {
+      pickList.hidden = !open;
+      pickBtn.setAttribute('aria-expanded', String(open));
+    };
+    pickBtn.addEventListener('click', () => openPicks(pickList.hidden));
+    document.addEventListener('click', (e) => { if (!e.target.closest('#pick')) openPicks(false); });
+    form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pickList.hidden) { openPicks(false); pickBtn.focus(); } });
+    pickList.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.closest('#pick')) openPicks(false); });
+    picks.forEach((box) =>
+      box.addEventListener('change', () => {
+        const other = box.checked && picks.find((p) => p.value === SWAP[box.value]);
+        if (other) other.checked = false;
+        const words = picks.filter((p) => p.checked).map((p) => p.dataset.short);
+        pickText.textContent = words.length ? words.join(', ').replace(/^a/, 'A') : 'Choose';
+        pickText.classList.toggle('empty', !words.length);
       }),
     );
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = form.email.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (msg.textContent = 'That email doesn’t look right. Check it?');
-      const picked = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.who);
+      const picked = picks.filter((p) => p.checked).map((p) => p.value);
       if (!picked.length) return (msg.textContent = 'Please pick who you’re joining as.');
       if (!form.consent.checked) return (msg.textContent = 'Please tick the box to say we can keep your email.');
       const mailing = form.mailing.checked;
