@@ -734,7 +734,7 @@
         if (res.status === 400) res = await post({ email, who: picked[0], mailing });
         if (res.status === 400) res = await post({ email, who: 'me', mailing });
         if (res.ok || res.status === 409) {
-          msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! We’ll be in touch soon.';
+          msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! Check your email, and look in spam too.';
           form.email.value = '';
           form.consent.checked = false;
           form.mailing.checked = false;

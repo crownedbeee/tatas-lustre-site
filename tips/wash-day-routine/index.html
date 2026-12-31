@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/tips/tips.css?v=6d7f5cf5" />
+  <link rel="stylesheet" href="/tips/tips.css?v=f63e8018" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Natural Hair Wash Day Routine: 9 Gentle Steps","description":"A calm wash day routine for natural hair: pre-poo, cleanse, deep condition, detangle, moisturise and style. How long it takes and how often to do it.","image":"https://tataslustre.com/images/tip-wash.jpg","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"publisher":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"mainEntityOfPage":"https://tataslustre.com/tips/wash-day-routine/","inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tataslustre.com/"},{"@type":"ListItem","position":2,"name":"Hair tips","item":"https://tataslustre.com/tips/"},{"@type":"ListItem","position":3,"name":"A gentle wash day routine, step by step","item":"https://tataslustre.com/tips/wash-day-routine/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should wash day take for natural hair?","acceptedAnswer":{"@type":"Answer","text":"About 2 to 3 hours for most people, including deep conditioning, detangling and styling. Thick or long hair can take longer."}},{"@type":"Question","name":"Should I shampoo my whole head?","acceptedAnswer":{"@type":"Answer","text":"Focus the shampoo on your scalp, where oil and build-up collect. The lather that rinses down cleans your lengths enough."}},{"@type":"Question","name":"Can I skip the deep conditioner?","acceptedAnswer":{"@type":"Answer","text":"You can on a busy week, but deep conditioning every wash day keeps natural hair soft and strong, and helps prevent breakage."}}]}]}</script>
   <script>(function(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(m===11||(m===0&&n<=6))document.documentElement.classList.add("xmas")})()</script>
 </head>
@@ -205,7 +205,7 @@
         if (res.status === 400) res = await post({ email, who: picked[0], mailing });
         if (res.status === 400) res = await post({ email, who: 'me', mailing });
         if (res.ok || res.status === 409) {
-          msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! We’ll be in touch soon.';
+          msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! Check your email, and look in spam too.';
           form.email.value = '';
           form.consent.checked = false;
           form.mailing.checked = false;

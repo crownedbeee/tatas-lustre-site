@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/tips/tips.css?v=6d7f5cf5" />
+  <link rel="stylesheet" href="/tips/tips.css?v=f63e8018" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"4C Hair Care: A Simple Routine for Moisture, Growth and Length","description":"4C hair is the most tightly coiled hair type and the most delicate. A simple routine for moisture, gentle detangling and keeping your length.","image":"https://tataslustre.com/images/tip-4c.webp","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"publisher":{"@type":"Organization","@id":"https://tataslustre.com/#org","name":"Tatas Lustre","legalName":"Tatas Radiant Lustre Ltd","url":"https://tataslustre.com/","logo":"https://tataslustre.com/images/icon-512.png"},"mainEntityOfPage":"https://tataslustre.com/tips/4c-hair-care/","inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tataslustre.com/"},{"@type":"ListItem","position":2,"name":"Hair tips","item":"https://tataslustre.com/tips/"},{"@type":"ListItem","position":3,"name":"4C hair care: what your coils really need","item":"https://tataslustre.com/tips/4c-hair-care/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does 4C hair grow slower?","acceptedAnswer":{"@type":"Answer","text":"No. 4C hair grows at about the same speed as other hair types, around half an inch a month. It can seem slower because of shrinkage and breakage at the ends."}},{"@type":"Question","name":"How often should I moisturise 4C hair?","acceptedAnswer":{"@type":"Answer","text":"Every 2 to 3 days for most people, or daily if your hair feels dry. Always use water or a water-based product first, then seal."}},{"@type":"Question","name":"What is the best way to detangle 4C hair?","acceptedAnswer":{"@type":"Answer","text":"On wet or damp hair with lots of conditioner, in small sections, fingers first, then a wide-tooth comb from the ends up to the roots."}}]}]}</script>
   <script>(function(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(m===11||(m===0&&n<=6))document.documentElement.classList.add("xmas")})()</script>
 </head>
@@ -209,7 +209,7 @@
         if (res.status === 400) res = await post({ email, who: picked[0], mailing });
         if (res.status === 400) res = await post({ email, who: 'me', mailing });
         if (res.ok || res.status === 409) {
-          msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! We’ll be in touch soon.';
+          msg.textContent = res.status === 409 ? 'You’re already on the list. See you soon!' : 'You’re on the list! Check your email, and look in spam too.';
           form.email.value = '';
           form.consent.checked = false;
           form.mailing.checked = false;
